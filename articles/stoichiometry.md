@@ -13,7 +13,7 @@ Telmosse (2022).
 
 library(oxidizr)
 #> oxidizr: Substrate Oxidation Analysis
-#> Version 0.1.0
+#> Version 0.2.0
 ```
 
 ## Principle

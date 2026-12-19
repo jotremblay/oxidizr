@@ -1,6 +1,6 @@
 # Changelog
 
-## oxidizr (development version)
+## oxidizr 0.2.0
 
 ### 13C methods of Péronnet and co-authors
 

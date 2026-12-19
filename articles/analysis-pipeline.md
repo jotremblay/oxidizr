@@ -848,7 +848,7 @@ sessionInfo()
 #> [1] stats     graphics  grDevices utils     datasets  methods   base     
 #> 
 #> other attached packages:
-#> [1] dplyr_1.2.1   oxidizr_0.1.0
+#> [1] dplyr_1.2.1   oxidizr_0.2.0
 #> 
 #> loaded via a namespace (and not attached):
 #>  [1] gt_1.4.0           sass_0.5.0         utf8_1.2.6         generics_0.1.4    

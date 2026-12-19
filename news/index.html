@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">oxidizr</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.1.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.2.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -43,9 +43,9 @@
     </div>
 
     <div class="section level2">
-<h2 class="pkg-version" data-toc-text="development version" id="oxidizr-development-version">oxidizr (development version)<a class="anchor" aria-label="anchor" href="#oxidizr-development-version"></a></h2>
+<h2 class="pkg-version" data-toc-text="0.2.0" id="oxidizr-020">oxidizr 0.2.0<a class="anchor" aria-label="anchor" href="#oxidizr-020"></a></h2>
 <div class="section level3">
-<h3 id="id_13c-methods-of-péronnet-and-co-authors-development-version">13C methods of Péronnet and co-authors<a class="anchor" aria-label="anchor" href="#id_13c-methods-of-p%C3%A9ronnet-and-co-authors-development-version"></a></h3>
+<h3 id="id_13c-methods-of-péronnet-and-co-authors-0-2-0">13C methods of Péronnet and co-authors<a class="anchor" aria-label="anchor" href="#id_13c-methods-of-p%C3%A9ronnet-and-co-authors-0-2-0"></a></h3>
 <ul><li>The computations were compared with the equations and constants of eleven papers of Péronnet and co-authors (1990 to 2009). The exogenous glucose, plasma glucose, muscle glycogen and liver glucose equations agree with Péronnet et al. (1998). <code>oxidation_constants(lipid = "fatty_acid", molar_volume = "real_gas", protein = "livesey_elia", energy = "peronnet_massicotte")</code> reproduces their constants (k = 0.7426 L CO2 per g glucose; 4.5850, 3.2255, 1.6946 and 1.7012 within 0.05 percent). The new <code><a href="../articles/peronnet-methods.html">vignette("peronnet-methods")</a></code> gives the correspondence and the differences.</li>
 <li>
 <code><a href="../reference/analyze_oxidation.html">analyze_oxidation()</a></code> uses the measured reference stored in the <code>rref</code> table of <code>IsotopeData</code> when no <code>control_protocol</code> is given (the value at rest before ingestion; Péronnet et al., 1998). The <code>rref</code> table was stored but not used before. A reference table can have the protocol column as a key.</li>
@@ -56,13 +56,13 @@
 <li>New <code><a href="../reference/delta_to_atom_percent.html">delta_to_atom_percent()</a></code> and <code><a href="../reference/delta_to_atom_percent.html">atom_percent_to_delta()</a></code>.</li>
 </ul></div>
 <div class="section level3">
-<h3 id="package-development-version">Package<a class="anchor" aria-label="anchor" href="#package-development-version"></a></h3>
+<h3 id="package-0-2-0">Package<a class="anchor" aria-label="anchor" href="#package-0-2-0"></a></h3>
 <ul><li>New <code><a href="../reference/example_study.html">example_study()</a></code>: a simulated crossover study with 13C-glucose, for examples that run without user data.</li>
 <li>The list defaults of <code>SubjectData</code> use the form that S7 1.0 requires; the package loads without the S7 deprecation warning.</li>
 <li>New <code>inst/CITATION</code> and <code>CITATION.cff</code>.</li>
 </ul></div>
 <div class="section level3">
-<h3 id="figures-development-version">Figures<a class="anchor" aria-label="anchor" href="#figures-development-version"></a></h3>
+<h3 id="figures-0-2-0">Figures<a class="anchor" aria-label="anchor" href="#figures-0-2-0"></a></h3>
 <ul><li>
 <code><a href="../reference/plot_energy_contribution.html">plot_energy_contribution()</a></code> draws the error bars at the cumulative mean of each substrate. The error bars were drawn at the wrong height before, because the stacking order of the bars differed from the order of the cumulative sum.</li>
 <li>
@@ -75,7 +75,7 @@
 <li>All figures use the Okabe-Ito palette, which people with colour vision deficiency can distinguish. The caption states that the bars show the mean and the standard deviation.</li>
 </ul></div>
 <div class="section level3">
-<h3 id="default-constants-and-net-rates-development-version">Default constants and net rates<a class="anchor" aria-label="anchor" href="#default-constants-and-net-rates-development-version"></a></h3>
+<h3 id="default-constants-and-net-rates-0-2-0">Default constants and net rates<a class="anchor" aria-label="anchor" href="#default-constants-and-net-rates-0-2-0"></a></h3>
 <ul><li>
 <strong>Results change.</strong> The default constants now follow the review of indirect calorimetry and 13C tracing that oxidizr accompanies:
 <ul><li>fat: dioleoyl-palmitoyl-glycerol C55H102O6 (Livesey &amp; Elia, 1988, Table 4; Elia &amp; Livesey, 1992, Table 1), RQ 0.7097. CHO = 4.6143 VCO2 - 3.2746 VO2 and fat = 1.7041 (VO2 - VCO2), against 4.6211, 3.2815 and 1.7137 with the TAG-type, which remains available (<code>lipid = "tag_type"</code>).</li>
@@ -87,14 +87,14 @@
 <strong>Results change.</strong> Oxidation rates are no longer set to 0 when negative. <code><a href="../reference/calc_substrate_oxidation.html">calc_substrate_oxidation()</a></code>, <code><a href="../reference/calc_cho_partition.html">calc_cho_partition()</a></code>, <code><a href="../reference/calc_exogenous_cho.html">calc_exogenous_cho()</a></code> and the targets helpers return net rates: a negative fat oxidation above a nonprotein RER of 1 estimates net lipogenesis, and truncation at 0 biased group means upward.</li>
 </ul></div>
 <div class="section level3">
-<h3 id="bug-fixes-development-version">Bug fixes<a class="anchor" aria-label="anchor" href="#bug-fixes-development-version"></a></h3>
+<h3 id="bug-fixes-0-2-0">Bug fixes<a class="anchor" aria-label="anchor" href="#bug-fixes-0-2-0"></a></h3>
 <ul><li>
 <strong>Results change.</strong> <code><a href="../reference/calc_sweat_loss.html">calc_sweat_loss()</a></code> and the sweat balance used by <code><a href="../reference/tar_oxidation_analysis.html">tar_oxidation_analysis()</a></code> read molar volume and molar mass from <code><a href="../reference/oxidation_constants.html">oxidation_constants()</a></code> (default 22.414 L/mol; O2 31.9988, CO2 44.0098 and H2O 18.01528 g/mol). They previously hard-coded 22.4 L/mol and 32, 44 and 18 g/mol, so a chosen molar volume never reached sweat loss or the protein estimate that depends on it.</li>
 <li>
 <code><a href="../reference/calc_exogenous_cho.html">calc_exogenous_cho()</a></code> and the targets helpers turned missing enrichment values into 0 (<code>pmax(x, 0, na.rm = TRUE)</code>); they now stay <code>NA</code>.</li>
 </ul></div>
 <div class="section level3">
-<h3 id="constants-uncertainty-and-summaries-development-version">Constants, uncertainty and summaries<a class="anchor" aria-label="anchor" href="#constants-uncertainty-and-summaries-development-version"></a></h3>
+<h3 id="constants-uncertainty-and-summaries-0-2-0">Constants, uncertainty and summaries<a class="anchor" aria-label="anchor" href="#constants-uncertainty-and-summaries-0-2-0"></a></h3>
 <ul><li>
 <code><a href="../reference/oxidation_constants.html">oxidation_constants()</a></code> builds the constant set from documented options for the lipid (TAG-type, dioleoyl-palmitoyl-glycerol, palmitoyl-stearoyl-oleoyl- glycerol, mean fatty acid), the molar volume (22.414, 22.4, real gases), the protein factors and the energy per gram. Each option names its source. <code>analyze_oxidation(constants = )</code> passes the set to every step.</li>
 <li>
@@ -115,13 +115,13 @@
 <li>New vignette, <code><a href="../articles/uncertainty.html">vignette("uncertainty")</a></code>.</li>
 </ul></div>
 <div class="section level3">
-<h3 id="bug-fixes-crossover-designs-development-version">Bug fixes (crossover designs)<a class="anchor" aria-label="anchor" href="#bug-fixes-crossover-designs-development-version"></a></h3>
+<h3 id="bug-fixes-crossover-designs-0-2-0">Bug fixes (crossover designs)<a class="anchor" aria-label="anchor" href="#bug-fixes-crossover-designs-0-2-0"></a></h3>
 <ul><li>
 <code><a href="../reference/calc_exogenous_cho.html">calc_exogenous_cho()</a></code>, <code><a href="../reference/calc_plasma_cho.html">calc_plasma_cho()</a></code> and <code><a href="../reference/calc_cho_partition.html">calc_cho_partition()</a></code> join the isotope data by subject, time and protocol. Before, with one subject in several protocols, rows were duplicated across protocols.</li>
 <li>The 13C steps now stop with a clear message when the calorimetry data have several rows for one subject, protocol and time (use <code>aggregate = TRUE</code>).</li>
 </ul></div>
 <div class="section level3">
-<h3 id="changes-to-results-development-version">Changes to results<a class="anchor" aria-label="anchor" href="#changes-to-results-development-version"></a></h3>
+<h3 id="changes-to-results-0-2-0">Changes to results<a class="anchor" aria-label="anchor" href="#changes-to-results-0-2-0"></a></h3>
 <ul><li>
 <code>stoich_coefficients</code> is now computed from balanced reactions when the package is built, following Telmosse (2022): glucose and the TAG-type C53.4H99.2O6 at 22.414 L/mol (Livesey &amp; Elia, 1988). CHO = 4.6211 VCO2 - 3.2815 VO2 and fat = 1.7137 (VO2 - VCO2), against 4.618, 3.279 and 1.712 before. Fat oxidation increases by 0.1%. CHO oxidation changes by less than 0.1% above an RER of 0.75; the relative change is larger when CHO oxidation is close to zero (-0.5% at RER 0.72).</li>
 <li>Protein gas exchange is computed from the general values of Livesey &amp; Elia (1988, Table 6): 1.0103 L O2/g and 0.8436 L CO2/g (was 1.0075 and 0.8443). The urea factor is 2.9154 g protein per g urea (was 2.915), and urea mmol are converted to grams with 60.056 g/mol (was 60).</li>
@@ -132,7 +132,7 @@
 <code><a href="../reference/tar_oxidation_analysis.html">tar_oxidation_analysis()</a></code> uses the same mass balance as <code><a href="../reference/calc_sweat_loss.html">calc_sweat_loss()</a></code> and the urea factor 2.9154 (was 2.9). Its new <code>baseline_water_ml</code> argument keeps the 2000 mL of the study protocol.</li>
 </ul></div>
 <div class="section level3">
-<h3 id="bug-fixes-development-version-1">Bug fixes<a class="anchor" aria-label="anchor" href="#bug-fixes-development-version-1"></a></h3>
+<h3 id="bug-fixes-0-2-0-1">Bug fixes<a class="anchor" aria-label="anchor" href="#bug-fixes-0-2-0-1"></a></h3>
 <ul><li>
 <code><a href="../reference/calc_substrate_oxidation.html">calc_substrate_oxidation()</a></code> joins protein oxidation by subject and protocol. Before, with one protein value per subject and protocol, each calorimetry row was duplicated and received the values of every protocol. It now stops if a key matches more than one protein row.</li>
 <li>
@@ -145,7 +145,7 @@
 <li>The protocol column keeps its type (for example, factor levels) through the new joins.</li>
 </ul></div>
 <div class="section level3">
-<h3 id="new-features-development-version">New features<a class="anchor" aria-label="anchor" href="#new-features-development-version"></a></h3>
+<h3 id="new-features-0-2-0">New features<a class="anchor" aria-label="anchor" href="#new-features-0-2-0"></a></h3>
 <ul><li>
 <code><a href="../reference/gas_yield.html">gas_yield()</a></code> returns the L O2 used and L CO2 produced per gram of any CcHhOo substrate, for any molar volume.</li>
 <li>New vignette, <code><a href="../articles/stoichiometry.html">vignette("stoichiometry")</a></code>, with the reactions, constants and the reasoning and sources of Telmosse (2022) for each choice.</li>
