@@ -110,6 +110,8 @@ plot_oxidation_timecourse <- function(results,
       error = error_halfwidth(plot_df, col, error_type)
     )
   }))
+  # A numeric grouping variable is discrete here: one colour per group
+  if (!is.null(by)) plot_long[[by]] <- as_group(plot_long[[by]])
 
   # Create plot
   if (!is.null(by)) {
@@ -395,9 +397,12 @@ plot_energy_contribution <- function(results,
       substrate_label = factor(labels[as.character(.data$substrate)], levels = unname(labels))
     ) |>
     dplyr::arrange(.data[[by]], dplyr::desc(.data$substrate)) |>
-    dplyr::group_by(.data[[by]]) |>
+    # ggplot2 stacks negative values downwards from zero, separately from the
+    # positive values (net rates can be negative), so the sums are by sign
+    dplyr::group_by(.data[[by]], negative = .data$mean < 0) |>
     dplyr::mutate(cumsum = cumsum(.data$mean)) |>
-    dplyr::ungroup()
+    dplyr::ungroup() |>
+    dplyr::select(-"negative")
 
   p <- ggplot2::ggplot(plot_long,
                         ggplot2::aes(x = .data[[by]], y = .data$mean, fill = .data$substrate_label)) +
@@ -406,7 +411,7 @@ plot_energy_contribution <- function(results,
   if (show_error) {
     p <- p +
       ggplot2::geom_errorbar(
-        ggplot2::aes(ymin = .data$cumsum - .data$error, ymax = .data$cumsum),
+        ggplot2::aes(ymin = .data$cumsum - sign(.data$cumsum) * .data$error, ymax = .data$cumsum),
         width = 0.2
       )
   }
@@ -431,6 +436,9 @@ substrate_colors <- c(
 )
 
 # Okabe-Ito colors for groups (protocols)
+# Grouping variable as a factor, so that a numeric code gets a discrete scale
+as_group <- function(x) if (is.factor(x)) x else factor(x)
+
 group_colors <- c("#0072B2", "#D55E00", "#009E73", "#CC79A7", "#E69F00", "#56B4E9",
                   "#F0E442", "#000000")
 
@@ -531,6 +539,7 @@ plot_isotope_enrichment <- function(results,
       value_sd = sd(.data[[value_col]], na.rm = TRUE),
       .groups = "drop"
     )
+  if (!is.null(by)) plot_df[[by]] <- as_group(plot_df[[by]])
 
   if (!is.null(by)) {
     p <- ggplot2::ggplot(plot_df,

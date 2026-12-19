@@ -46,6 +46,9 @@
   glycogen. The argument `type` of `plot_cho_partition()` now selects the
   partition; the function ignored it before.
 * `plot_isotope_enrichment()` draws one line per protocol by default.
+* `plot_oxidation_timecourse()` and `plot_isotope_enrichment()` accept a
+  numeric grouping variable. `plot_energy_contribution()` places the error bar
+  of a negative mean contribution at the lower end of its segment.
 * All figures use the Okabe-Ito palette, which people with colour vision
   deficiency can distinguish. The caption states that the bars show the mean
   and the standard deviation.

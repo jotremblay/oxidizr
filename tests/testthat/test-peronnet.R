@@ -136,3 +136,31 @@ test_that("analyze_oxidation reports time points before the equilibration delay"
   )
   expect_false(any(grepl("equilibrated", msgs)))
 })
+
+test_that("plots accept a numeric grouping variable and negative contributions", {
+  study <- example_study(n = 4)
+  res <- suppressMessages(analyze_oxidation(study, control_protocol = "Water", validate = FALSE))
+
+  num <- res
+  rates <- num@oxidation_rates
+  rates$code <- as.integer(factor(rates$protocol))
+  num@oxidation_rates <- rates
+  expect_no_error(ggplot2::ggplot_build(plot_oxidation_timecourse(num, by = "code")))
+
+  rexp <- study@isotopes@rexp
+  rexp$protocol <- as.integer(factor(rexp$protocol))
+  expect_no_error(ggplot2::ggplot_build(plot_isotope_enrichment(rexp, by = "protocol")))
+
+  # A negative mean contribution is stacked below zero; its error bar ends at
+  # the bottom of that segment
+  neg <- res
+  e <- neg@energy_contributions
+  e$pct_protein <- -2
+  neg@energy_contributions <- e
+  built <- ggplot2::ggplot_build(plot_energy_contribution(neg))
+  bars <- built$data[[1]]
+  err <- built$data[[2]]
+  expect_equal(min(bars$ymin), -2)
+  expect_true(all(sort(round(err$ymax, 6)) %in% round(c(bars$ymax, bars$ymin), 6)))
+  expect_equal(min(err$ymax), -2)
+})
