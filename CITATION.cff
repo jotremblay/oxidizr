@@ -2,7 +2,7 @@ cff-version: 1.2.0
 message: "To cite oxidizr in publications, please use the metadata below."
 type: software
 title: "oxidizr: Substrate Oxidation Analysis During Exercise"
-version: 0.1.0
+version: 0.2.0
 abstract: >-
   Analyze substrate oxidation during exercise using indirect calorimetry and
   stable isotope tracers: carbohydrate, fat and protein oxidation, with
@@ -10,7 +10,10 @@ abstract: >-
 authors:
   - family-names: Tremblay
     given-names: Jonathan
-    affiliation: "Université de Montréal"
+    affiliation: >-
+      École de kinésiologie et des sciences de l'activité physique, Faculté de
+      médecine, Université de Montréal; Centre ÉPIC and Research Centre,
+      Montreal Heart Institute, Montréal, Canada
 license: MIT
 repository-code: "https://github.com/jotremblay/oxidizr"
 url: "https://jotremblay.github.io/oxidizr/"
