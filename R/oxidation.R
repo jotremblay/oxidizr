@@ -352,7 +352,13 @@ oxidation_study <- function(calorimetry,
 #'   aggregated data keep the SD and number of replicates, which give the
 #'   data-based uncertainty of VO2 and VCO2.
 #' @param calc_energy Logical, calculate energy contributions (default: TRUE)
-#' @param control_protocol Name of control protocol for Rref (required if isotopes present)
+#' @param control_protocol Name of the control protocol (exercise without the
+#'   labelled substrate) that gives the background enrichment Rref. If NULL
+#'   and the IsotopeData holds a measured reference (its `rref` table, for
+#'   example each subject's value at rest before ingestion; Péronnet et al.,
+#'   1998), that table is used. A rest reference is suitable only with a
+#'   substrate of high enrichment (Péronnet et al., 1993). If NULL and there
+#'   is no `rref` table, the 13C calculations are skipped.
 #' @param validate Logical, whether to validate data before analysis (default: TRUE)
 #' @param strict Logical, whether to stop on validation errors (default: FALSE).
 #'   If FALSE (default), warnings are issued but analysis continues.
@@ -368,6 +374,14 @@ oxidation_study <- function(calorimetry,
 #'   propagation.
 #' @param rref_by_subject Logical, take Rref from each subject's own control
 #'   trial (crossover studies; see [calc_rref()]). Default: FALSE.
+#' @param co2_recovery Fraction of the CO2 produced in the tissues that is
+#'   recovered in expired gas, for the 13C equations (default: 1, exercise;
+#'   Burelle et al., 1999, use 0.8 at rest).
+#' @param equilibration Time (min) that the 13C calculations need for the
+#'   labelled CO2 to equilibrate with the bicarbonate pool (default: 30).
+#'   Péronnet and co-authors compute the rates only after 30 to 40 min of
+#'   exercise. A message names the number of earlier time points; use
+#'   `time_range` to exclude them. NULL gives no message.
 #'
 #' @return An OxidationResults S7 object. When an uncertainty was propagated,
 #'   `oxidation_rates` and `energy_contributions` have, for each variable,
@@ -406,7 +420,9 @@ analyze_oxidation <- function(study,
                               exercise_duration = 120,
                               constants = oxidation_constants(),
                               uncertainty = oxidation_uncertainty(),
-                              rref_by_subject = FALSE) {
+                              rref_by_subject = FALSE,
+                              co2_recovery = 1,
+                              equilibration = 30) {
 
   if (!S7_inherits(study, OxidationStudy)) {
     cli::cli_abort("study must be an OxidationStudy object")
@@ -465,20 +481,36 @@ analyze_oxidation <- function(study,
   if (has_protein_data(used)) cli::cli_alert_info("Calculating protein oxidation from urea")
   cli::cli_alert_info("Calculating substrate oxidation")
   if (!is.null(used@isotopes)) {
-    if (is.null(control_protocol)) {
+    if (!has_isotope_reference(used, control_protocol)) {
       cli::cli_warn("control_protocol not specified - skipping isotope calculations")
     } else {
+      if (is.null(control_protocol)) {
+        cli::cli_alert_info("Rref: the measured reference stored in the isotope data")
+      }
       cli::cli_alert_info("Calculating exogenous CHO oxidation")
+      times <- calo@data[[calo@time_col]]
+      n_early <- if (is.numeric(equilibration) && is.numeric(times)) {
+        sum(times < equilibration, na.rm = TRUE)
+      } else {
+        0
+      }
+      if (n_early > 0) {
+        cli::cli_alert_warning(paste(
+          "{n_early} row{?s} before {equilibration} min: 13CO2 has not equilibrated with the",
+          "bicarbonate pool, so exogenous oxidation is underestimated there (use {.arg time_range})."
+        ))
+      }
     }
   }
   if (calc_energy) cli::cli_alert_info("Calculating energy contributions")
 
   run <- function(study, rref_fn = identity) {
     run_pipeline(study, constants, control_protocol, exercise_duration,
-                 rref_by_subject, calc_energy, rref_fn)
+                 rref_by_subject, calc_energy, rref_fn, co2_recovery)
   }
   out <- run(used)
-  if (rref_by_subject && !is.null(out$rref) && !is.null(calo@protocol_col)) {
+  if (rref_by_subject && !is.null(control_protocol) && !is.null(out$rref) &&
+      !is.null(calo@protocol_col)) {
     no_rref <- out$oxidation[[calo@id_col]][is.na(out$oxidation$cho_exo) &
                                               out$oxidation[[calo@protocol_col]] != control_protocol]
     if (length(no_rref) > 0) {
@@ -506,6 +538,7 @@ analyze_oxidation <- function(study,
     strict = strict,
     exercise_duration = exercise_duration,
     rref_by_subject = rref_by_subject,
+    co2_recovery = co2_recovery,
     uncertainty = uncertainty
   )
 
@@ -532,12 +565,20 @@ has_protein_data <- function(study) {
   !is.null(study@urea) && !is.null(study@environment) && !is.null(study@subjects)
 }
 
+# TRUE when the 13C calculations have a reference: a control protocol, or a
+# measured reference stored in the isotope data
+has_isotope_reference <- function(study, control_protocol) {
+  iso <- study@isotopes
+  !is.null(iso) && (!is.null(control_protocol) ||
+                      (nrow(iso@rref) > 0 && iso@rref_col %in% names(iso@rref)))
+}
+
 # The calculation steps of analyze_oxidation(), with no messages. The
 # uncertainty code runs it again on changed inputs. `rref_fn` changes the
 # Rref table (from calc_rref()) before it is used.
 run_pipeline <- function(study, constants, control_protocol, exercise_duration,
                          rref_by_subject = FALSE, calc_energy = TRUE,
-                         rref_fn = identity) {
+                         rref_fn = identity, co2_recovery = 1) {
   calo <- study@calorimetry
   # A plain coefficient list (as stoich_coefficients) has no energy part
   energy_k <- constants$energy %||% energy_factors
@@ -583,7 +624,7 @@ run_pipeline <- function(study, constants, control_protocol, exercise_duration,
   # CHO partitioning from the 13C data
   partition <- NULL
   rref <- NULL
-  if (!is.null(study@isotopes) && !is.null(control_protocol)) {
+  if (has_isotope_reference(study, control_protocol)) {
     keys <- intersect(c(calo@id_col, calo@time_col, calo@protocol_col), names(calo@data))
     if (anyDuplicated(calo@data[keys]) > 0) {
       cli::cli_abort(c(
@@ -591,14 +632,24 @@ run_pipeline <- function(study, constants, control_protocol, exercise_duration,
         "i" = "The 13C calculations need one row each: use {.code aggregate = TRUE}."
       ))
     }
-    rref <- rref_fn(calc_rref(study@isotopes, control_protocol = control_protocol,
-                              by_subject = rref_by_subject))
-    cho_exo <- calc_exogenous_cho(calo, study@isotopes, rref, co2_cho_ratio = co2_k)
-    # calc_exogenous_cho() turns NA into 0; with no Rref the value is unknown
-    cho_exo$cho_exo[is.na(cho_exo$rref)] <- NA_real_
+    rref <- if (!is.null(control_protocol)) {
+      calc_rref(study@isotopes, control_protocol = control_protocol,
+                by_subject = rref_by_subject)
+    } else {
+      # Measured reference (for example at rest before ingestion)
+      iso <- study@isotopes
+      stored <- iso@rref[intersect(c(iso@id_col, iso@time_col, iso@protocol_col, iso@rref_col),
+                                   names(iso@rref))]
+      names(stored)[names(stored) == iso@rref_col] <- "rref"
+      tibble::as_tibble(stored)
+    }
+    rref <- rref_fn(rref)
+    cho_exo <- calc_exogenous_cho(calo, study@isotopes, rref, co2_cho_ratio = co2_k,
+                                  co2_recovery = co2_recovery)
     cho_pla <- NULL
     if (!is.null(study@isotopes@rpla) && nrow(study@isotopes@rpla) > 0) {
-      cho_pla <- calc_plasma_cho(calo, study@isotopes, rref, co2_cho_ratio = co2_k)
+      cho_pla <- calc_plasma_cho(calo, study@isotopes, rref, co2_cho_ratio = co2_k,
+                                 co2_recovery = co2_recovery)
     }
     partition <- calc_cho_partition(substrate_ox, cho_exo, cho_pla,
                                     id_col = calo@id_col, time_col = calo@time_col,

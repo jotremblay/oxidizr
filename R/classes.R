@@ -99,9 +99,17 @@ CalorimetryData <- S7::new_class(
 #'
 #' S7 class for storing 13C isotope enrichment data for tracer studies.
 #'
-#' @param rexp Data frame with expired CO2 13C enrichment (delta per mil)
+#' @param rexp Data frame with the 13C isotopic composition of expired CO2.
+#'   Use one unit for every table: delta 13C (per mil PDB), or 13C/C (atom
+#'   percent). The equations are ratios of differences, so both units give
+#'   the same result within 0.6 percent for a substrate up to +500 per mil
+#'   (see `vignette("peronnet-methods")` and [delta_to_atom_percent()]).
 #' @param rexo Data frame with exogenous substrate 13C enrichment
-#' @param rref Data frame with reference/baseline 13C enrichment
+#' @param rref Data frame with a measured reference (background) 13C
+#'   composition of expired CO2, for example each subject's value at rest
+#'   before the first ingestion of the labelled substrate (Péronnet et al.,
+#'   1998). [analyze_oxidation()] uses it when no `control_protocol` is given.
+#'   Its key columns can be the ID, protocol and time columns.
 #' @param rpla Data frame with plasma glucose 13C enrichment (optional)
 #' @param id_col Name of the subject ID column
 #' @param time_col Name of the time column
@@ -293,11 +301,11 @@ SubjectData <- S7::new_class(
     ),
     mass_cols = S7::new_property(
       S7::class_list,
-      default = list(initial = "initial_body_mass", final = "final_body_mass")
+      default = quote(list(initial = "initial_body_mass", final = "final_body_mass"))
     ),
     fluid_cols = S7::new_property(
       S7::class_list,
-      default = list(water = "water_ingested", saline = "saline", urine = "urine")
+      default = quote(list(water = "water_ingested", saline = "saline", urine = "urine"))
     )
   )
 )

@@ -43,6 +43,11 @@ theme_oxidizr <- function(base_size = 12, base_family = "") {
 #'
 #' @return A ggplot2 object
 #' @export
+#'
+#' @examples
+#' results <- analyze_oxidation(example_study(), control_protocol = "Water",
+#'                              validate = FALSE)
+#' plot_oxidation_timecourse(results, by = "protocol", error_type = "se")
 plot_oxidation_timecourse <- function(results,
                                        substrate = c("all", "cho", "fat", "protein"),
                                        by = NULL,
@@ -105,6 +110,8 @@ plot_oxidation_timecourse <- function(results,
       error = error_halfwidth(plot_df, col, error_type)
     )
   }))
+  # A numeric grouping variable is discrete here: one colour per group
+  if (!is.null(by)) plot_long[[by]] <- as_group(plot_long[[by]])
 
   # Create plot
   if (!is.null(by)) {
@@ -142,9 +149,17 @@ plot_oxidation_timecourse <- function(results,
     ggplot2::labs(
       x = "Time (min)",
       y = "Oxidation Rate (g/min)",
-      color = if (is.null(by)) "Substrate" else by
+      color = if (is.null(by)) "Substrate" else by,
+      caption = if (show_error) error_label(error_type, level)
     ) +
     theme_oxidizr()
+  # Fat is drawn in orange: the yellow of the bar charts is too light for lines
+  line_colors <- replace(substrate_colors, "Fat", "#E69F00")
+  p <- p + if (is.null(by)) {
+    ggplot2::scale_color_manual(values = line_colors)
+  } else if (length(unique(plot_long[[by]])) <= length(group_colors)) {
+    ggplot2::scale_color_manual(values = group_colors)
+  }
 
   p
 }
@@ -299,12 +314,23 @@ plot_vo2_timecourse <- function(results,
 #'
 #' @param results An OxidationResults object
 #' @param by Grouping variable (typically "protocol")
-#' @param partition Show CHO partition (exo/endo) instead of total
-#' @param show_error Show error bars
+#' @param partition Which carbohydrate sources to show: `FALSE` (default) for
+#'   total CHO; `TRUE` or `"exo_endo"` for exogenous and endogenous CHO;
+#'   `"mus_liv"` for exogenous glucose, glucose from the liver and muscle
+#'   glycogen (needs plasma glucose 13C). A group with no 13C partition, such
+#'   as the control trial, shows total CHO.
+#' @param show_error Show error bars. Each bar extends downward from the top
+#'   of its segment.
 #' @inheritParams plot_oxidation_timecourse
 #'
 #' @return A ggplot2 object
 #' @export
+#'
+#' @examples
+#' results <- analyze_oxidation(example_study(), control_protocol = "Water",
+#'                              time_range = c(60, 120), validate = FALSE)
+#' plot_energy_contribution(results)
+#' plot_energy_contribution(results, partition = "mus_liv", error_type = "ci")
 plot_energy_contribution <- function(results,
                                       by = "protocol",
                                       partition = FALSE,
@@ -313,6 +339,10 @@ plot_energy_contribution <- function(results,
                                       level = 0.95) {
 
   error_type <- match.arg(error_type)
+  if (isTRUE(partition)) partition <- "exo_endo"
+  if (!isFALSE(partition) && !partition %in% c("exo_endo", "mus_liv")) {
+    cli::cli_abort("{.arg partition} must be FALSE, TRUE, \"exo_endo\" or \"mus_liv\".")
+  }
 
   if (S7_inherits(results, OxidationResults)) {
     df <- results@energy_contributions
@@ -323,104 +353,122 @@ plot_energy_contribution <- function(results,
     df <- results
   }
 
-  # Select columns based on partition
-  if (partition && "pct_cho_exo" %in% names(df)) {
-    pct_cols <- c("pct_cho_exo", "pct_cho_endo", "pct_fat", "pct_protein")
-  } else {
-    pct_cols <- c("pct_cho_total", "pct_fat", "pct_protein")
+  # CHO sources to show; total CHO when the partition is not available
+  cho_cols <- switch(as.character(partition),
+    exo_endo = c("pct_cho_exo", "pct_cho_endo"),
+    mus_liv = c("pct_cho_exo", "pct_cho_liv", "pct_cho_mus"),
+    character()
+  )
+  if (!all(cho_cols %in% names(df))) {
+    if (length(cho_cols) > 0) {
+      cli::cli_alert_info("No {.val {partition}} partition in the results: showing total CHO.")
+    }
+    cho_cols <- character()
   }
-
-  available_cols <- intersect(pct_cols, names(df))
+  available_cols <- intersect(c(cho_cols, "pct_cho_total", "pct_fat", "pct_protein"), names(df))
 
   # Mean and error across subjects, by group, in long format
   plot_df <- summarize_oxidation(df, vars = available_cols, by = by,
                                  level = level, unit = summary_unit(results, df))
+  # A group without partition values (control trial) keeps its total CHO
+  has_partition <- if (length(cho_cols) > 0) {
+    rowSums(is.na(plot_df[paste0(cho_cols, "_mean")])) == 0
+  } else {
+    rep(FALSE, nrow(plot_df))
+  }
   plot_long <- dplyr::bind_rows(lapply(available_cols, function(col) {
+    keep <- if (col %in% cho_cols) has_partition else if (col == "pct_cho_total") !has_partition else TRUE
     dplyr::mutate(
       plot_df[by],
       substrate = sub("^pct_", "", col),
       mean = plot_df[[paste0(col, "_mean")]],
       error = error_halfwidth(plot_df, col, error_type)
-    )
+    )[keep & !is.na(plot_df[[paste0(col, "_mean")]]), ]
   }))
 
-  # Set factor order for stacking
+  # Stacking order, top to bottom. The labels are a factor in the same order,
+  # so that the cumulative sums match the stacked segments.
+  labels <- c(protein = "Protein", fat = "Fat", cho_total = "Total CHO",
+              cho_endo = "Endogenous CHO", cho_mus = "Muscle glycogen",
+              cho_liv = "Liver glucose", cho_exo = "Exogenous CHO")
   plot_long <- plot_long |>
     dplyr::mutate(
-      substrate = factor(.data$substrate,
-                         levels = c("protein", "fat", "cho_total", "cho_endo", "cho_exo"))
+      substrate = factor(.data$substrate, levels = names(labels)),
+      substrate_label = factor(labels[as.character(.data$substrate)], levels = unname(labels))
     ) |>
     dplyr::arrange(.data[[by]], dplyr::desc(.data$substrate)) |>
-    dplyr::group_by(.data[[by]]) |>
+    # ggplot2 stacks negative values downwards from zero, separately from the
+    # positive values (net rates can be negative), so the sums are by sign
+    dplyr::group_by(.data[[by]], negative = .data$mean < 0) |>
     dplyr::mutate(cumsum = cumsum(.data$mean)) |>
-    dplyr::ungroup()
-
-  # Clean labels
-  plot_long <- plot_long |>
-    dplyr::mutate(
-      substrate_label = dplyr::case_when(
-        .data$substrate == "cho_total" ~ "Total CHO",
-        .data$substrate == "cho_exo" ~ "Exogenous CHO",
-        .data$substrate == "cho_endo" ~ "Endogenous CHO",
-        .data$substrate == "fat" ~ "Fat",
-        .data$substrate == "protein" ~ "Protein",
-        TRUE ~ as.character(.data$substrate)
-      )
-    )
+    dplyr::ungroup() |>
+    dplyr::select(-"negative")
 
   p <- ggplot2::ggplot(plot_long,
                         ggplot2::aes(x = .data[[by]], y = .data$mean, fill = .data$substrate_label)) +
-    ggplot2::geom_bar(stat = "identity", color = "black", width = 0.7)
+    ggplot2::geom_col(color = "black", width = 0.7, linewidth = 0.3)
 
   if (show_error) {
     p <- p +
       ggplot2::geom_errorbar(
-        ggplot2::aes(ymin = .data$cumsum - .data$error, ymax = .data$cumsum),
+        ggplot2::aes(ymin = .data$cumsum - sign(.data$cumsum) * .data$error, ymax = .data$cumsum),
         width = 0.2
       )
   }
 
-  # Set colors
-  if (partition) {
-    p <- p + ggplot2::scale_fill_manual(
-      values = c("Exogenous CHO" = "#E41A1C", "Endogenous CHO" = "#FF7F00",
-                 "Fat" = "#FFFF33", "Protein" = "#000000")
-    )
-  } else {
-    p <- p + ggplot2::scale_fill_manual(
-      values = c("Total CHO" = "#FFC0CB", "Fat" = "#FFFF33", "Protein" = "#000000")
-    )
-  }
-
-  p <- p +
+  p +
+    ggplot2::scale_fill_manual(values = substrate_colors, drop = TRUE) +
     ggplot2::labs(
-      x = "",
-      y = "Contribution to Energy Yield (%)",
-      fill = ""
+      x = NULL,
+      y = "Contribution to energy yield (%)",
+      fill = NULL,
+      caption = if (show_error) error_label(error_type, level)
     ) +
-    theme_oxidizr() +
-    ggplot2::theme(axis.text.x = ggplot2::element_text(angle = 45, hjust = 1))
-
-  p
+    theme_oxidizr()
 }
+
+# Colors of the substrates in every figure: the Okabe-Ito palette, which
+# people with the common forms of color vision deficiency can distinguish
+substrate_colors <- c(
+  "Total CHO" = "#0072B2", "Exogenous CHO" = "#D55E00", "Endogenous CHO" = "#56B4E9",
+  "Liver glucose" = "#009E73", "Muscle glycogen" = "#CC79A7",
+  "Fat" = "#F0E442", "Protein" = "#999999"
+)
+
+# Okabe-Ito colors for groups (protocols)
+# Grouping variable as a factor, so that a numeric code gets a discrete scale
+as_group <- function(x) if (is.factor(x)) x else factor(x)
+
+group_colors <- c("#0072B2", "#D55E00", "#009E73", "#CC79A7", "#E69F00", "#56B4E9",
+                  "#F0E442", "#000000")
 
 #' Plot CHO Partition
 #'
-#' Create a plot showing the partitioning of CHO oxidation sources.
+#' Create a stacked bar chart of the energy contributions with the
+#' carbohydrate sources shown apart.
 #'
 #' @param results An OxidationResults object
 #' @param by Grouping variable
-#' @param type Type of partition: "exo_endo" or "mus_liv"
+#' @param type Type of partition: `"exo_endo"` (exogenous and endogenous CHO)
+#'   or `"mus_liv"` (exogenous glucose, glucose from the liver and muscle
+#'   glycogen; Péronnet et al., 1998)
+#' @param ... Other arguments of [plot_energy_contribution()]
 #'
 #' @return A ggplot2 object
 #' @export
+#'
+#' @examples
+#' results <- analyze_oxidation(example_study(), control_protocol = "Water",
+#'                              time_range = c(60, 120), validate = FALSE)
+#' plot_cho_partition(results, type = "mus_liv")
 plot_cho_partition <- function(results,
                                 by = "protocol",
-                                type = c("exo_endo", "mus_liv")) {
+                                type = c("exo_endo", "mus_liv"),
+                                ...) {
 
   type <- match.arg(type)
 
-  plot_energy_contribution(results, by = by, partition = TRUE)
+  plot_energy_contribution(results, by = by, partition = type, ...)
 }
 
 #' Plot Isotope Enrichment
@@ -429,7 +477,9 @@ plot_cho_partition <- function(results,
 #'
 #' @param results An OxidationResults object with isotope data
 #' @param type Type of enrichment: "expired" (Rexp), "plasma" (Rpla)
-#' @param by Grouping variable
+#' @param by Grouping variable. The default (NULL) is the protocol column of
+#'   the isotope data when there is one, so that the trials with and without
+#'   the labelled substrate are not pooled. Use `by = FALSE` to pool them.
 #' @param time_col Name of time column
 #' @param show_error Show error bars
 #'
@@ -462,6 +512,8 @@ plot_isotope_enrichment <- function(results,
       ylabel <- expression(bold(paste("Plasma ", delta^{13}, "C-glucose (\u2030)")))
     }
     df <- iso_df
+    if (is.null(by)) by <- intersect(results@study@isotopes@protocol_col, names(df))
+    if (length(by) == 0) by <- NULL
   } else {
     df <- results
     value_col <- if (type == "expired") "rexp" else "rpla"
@@ -476,6 +528,7 @@ plot_isotope_enrichment <- function(results,
     df[[time_col]] <- as.numeric(as.character(df[[time_col]]))
   }
 
+  if (isFALSE(by)) by <- NULL
   group_cols <- time_col
   if (!is.null(by)) group_cols <- c(group_cols, by)
 
@@ -486,6 +539,7 @@ plot_isotope_enrichment <- function(results,
       value_sd = sd(.data[[value_col]], na.rm = TRUE),
       .groups = "drop"
     )
+  if (!is.null(by)) plot_df[[by]] <- as_group(plot_df[[by]])
 
   if (!is.null(by)) {
     p <- ggplot2::ggplot(plot_df,
@@ -514,8 +568,10 @@ plot_isotope_enrichment <- function(results,
   p <- p +
     ggplot2::geom_vline(xintercept = 0, linetype = 2, alpha = 0.5) +
     ggplot2::scale_x_continuous(breaks = seq(-30, 120, 30)) +
-    ggplot2::labs(x = "Time (min)", y = ylabel, color = by) +
+    ggplot2::labs(x = "Time (min)", y = ylabel, color = by,
+                  caption = if (show_error) "Mean \u00b1 SD") +
     theme_oxidizr()
+  if (!is.null(by)) p <- p + ggplot2::scale_color_manual(values = group_colors)
 
   p
 }

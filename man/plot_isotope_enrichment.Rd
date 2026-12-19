@@ -17,7 +17,9 @@ plot_isotope_enrichment(
 
 \item{type}{Type of enrichment: "expired" (Rexp), "plasma" (Rpla)}
 
-\item{by}{Grouping variable}
+\item{by}{Grouping variable. The default (NULL) is the protocol column of
+the isotope data when there is one, so that the trials with and without
+the labelled substrate are not pooled. Use \code{by = FALSE} to pool them.}
 
 \item{time_col}{Name of time column}
 

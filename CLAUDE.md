@@ -47,7 +47,7 @@ The package uses S7 classes (not S4 or R6) for data management. All classes are 
 1. **Calorimetry** (`R/calorimetry.R`): `read_calorimetry()` → CalorimetryData
 2. **Protein oxidation** (`R/protein.R`): `calc_sweat_loss()` → `calc_urea_loss()` → `calc_protein_oxidation()`
 3. **Substrate oxidation** (`R/oxidation.R`): `calc_substrate_oxidation()` using stoichiometric equations
-4. **Isotope analysis** (`R/isotopes.R`): `calc_rref()` → `calc_exogenous_cho()` → `calc_plasma_cho()`
+4. **Isotope analysis** (`R/isotopes.R`): `calc_rref()` → `calc_exogenous_cho()` → `calc_plasma_cho()`; `calc_exogenous_cho_dual()` for two enrichments
 5. **CHO partitioning** (`R/oxidation.R`): `calc_cho_partition()` for exo/endo/muscle/liver sources
 6. **Energy yield** (`R/energy.R`): `calc_energy_yield()` → `calc_energy_percent()`
 
@@ -55,12 +55,13 @@ The main workflow function `analyze_oxidation()` orchestrates this pipeline and 
 
 ### Key Stoichiometric Constants
 
-Computed at build time in `R/oxidizr-package.R` from the `substrates` table with `gas_yield()` (see `vignette("stoichiometry")`):
-- CHO: 4.6211 × VCO2 - 3.2815 × VO2 (g/min); glucose at 22.414 L/mol
-- Fat: 1.7137 × VO2 - 1.7137 × VCO2 (g/min); TAG-type C53.4H99.2O6 (Telmosse, 2022)
+Computed at build time in `R/oxidizr-package.R` by `oxidation_constants()` from `constant_options` with `gas_yield()` (see `vignette("stoichiometry")`). Defaults:
+- CHO: 4.6143 × VCO2 - 3.2746 × VO2 (g/min); glucose at 22.414 L/mol
+- Fat: 1.7041 × VO2 - 1.7041 × VCO2 (g/min); dioleoyl-palmitoyl-glycerol C55H102O6 (Livesey & Elia, 1988)
 - CO2/CHO ratio: 0.7465 L CO2 per gram glucose oxidized
-- Protein: 1.0103 L O2/g, 0.8436 L CO2/g, 2.9154 g protein per g urea (Livesey & Elia, 1988)
-- Change a value in `substrates`, never the derived numbers
+- Protein: 1.0443 L O2/g, 0.8715 L CO2/g, 2.8660 g protein per g urea (Kleiber's standard protein without sulfur)
+- Péronnet constants (k = 0.7426): `oxidation_constants(lipid = "fatty_acid", molar_volume = "real_gas", protein = "livesey_elia", energy = "peronnet_massicotte")`; see `vignette("peronnet-methods")`
+- Change an option in `constant_options`, never the derived numbers
 
 ### Generic Methods
 
@@ -77,6 +78,8 @@ S7 generics are defined in `R/generics.R`:
 - `tar_oxidation_analysis()` - Full analysis workflow
 - `tar_statistical_analysis()` - Mixed ANOVAs (requires afex, emmeans)
 - `tar_generate_figures()` - Publication figures
+
+`example_study()` (`R/example.R`) builds a simulated study for examples and tests. Use roxygen2 7.3.3 (the `RoxygenNote` of DESCRIPTION) to regenerate the documentation.
 
 ## Code Style
 

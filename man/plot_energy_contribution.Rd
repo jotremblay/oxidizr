@@ -18,9 +18,14 @@ plot_energy_contribution(
 
 \item{by}{Grouping variable (typically "protocol")}
 
-\item{partition}{Show CHO partition (exo/endo) instead of total}
+\item{partition}{Which carbohydrate sources to show: \code{FALSE} (default) for
+total CHO; \code{TRUE} or \code{"exo_endo"} for exogenous and endogenous CHO;
+\code{"mus_liv"} for exogenous glucose, glucose from the liver and muscle
+glycogen (needs plasma glucose 13C). A group with no 13C partition, such
+as the control trial, shows total CHO.}
 
-\item{show_error}{Show error bars}
+\item{show_error}{Show error bars. Each bar extends downward from the top
+of its segment.}
 
 \item{error_type}{Type of error bars: "sd", "se" or "ci" (t-based
 confidence interval). Means and errors are computed across subjects
@@ -33,4 +38,10 @@ A ggplot2 object
 }
 \description{
 Create a stacked bar chart of energy contributions by substrate.
+}
+\examples{
+results <- analyze_oxidation(example_study(), control_protocol = "Water",
+                             time_range = c(60, 120), validate = FALSE)
+plot_energy_contribution(results)
+plot_energy_contribution(results, partition = "mus_liv", error_type = "ci")
 }

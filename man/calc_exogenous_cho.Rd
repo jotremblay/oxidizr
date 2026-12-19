@@ -8,7 +8,8 @@ calc_exogenous_cho(
   calo,
   isotopes,
   rref,
-  co2_cho_ratio = stoich_coefficients$co2_cho_ratio
+  co2_cho_ratio = stoich_coefficients$co2_cho_ratio,
+  co2_recovery = 1
 )
 }
 \arguments{
@@ -20,6 +21,11 @@ calc_exogenous_cho(
 
 \item{co2_cho_ratio}{L CO2 produced per g glucose oxidized (default:
 \code{stoich_coefficients$co2_cho_ratio}, 0.7465 L/g)}
+
+\item{co2_recovery}{Fraction of the CO2 produced in the tissues that is
+recovered in expired gas (default: 1). Burelle et al. (1999) use 1 during
+exercise and 0.8 at rest, where the bicarbonate pool retains about 20
+percent of the 13CO2 produced.}
 }
 \value{
 A tibble with exogenous CHO oxidation rates (g/min)
@@ -46,4 +52,38 @@ This is the Mosora equation, from a 13C mass balance on expired CO2
 Taking Rref from an exercise trial without exogenous glucose limits the
 overestimation caused by the rise of background enrichment during exercise
 (Telmosse, 2022, pp. 70-71). See \code{vignette("stoichiometry")}.
+
+Péronnet et al. (1990, Eq. 7) show that this equation is valid only when
+the background composition does not change between the reference and the
+experimental condition. With an exercise control trial as the reference
+and glucose of low enrichment, the equation still overestimated exogenous
+glucose oxidation by 10 to 20 percent. Two remedies exist: a substrate of
+high enrichment (Péronnet et al., 1993), or two trials with different
+enrichments (\code{\link[=calc_exogenous_cho_dual]{calc_exogenous_cho_dual()}}). VCO2 is the measured value, not
+corrected for protein oxidation (Couture et al., 2002). The labelled CO2
+needs 30 to 40 min of exercise to equilibrate with the bicarbonate pool,
+so Péronnet and co-authors compute the rates only after that delay. See
+\code{vignette("peronnet-methods")}.
+}
+\references{
+Burelle, Y., Péronnet, F., Charpentier, S., Lavoie, C., Hillaire-Marcel,
+C., & Massicotte, D. (1999). Oxidation of an oral [13C]glucose load at
+rest and prolonged exercise in trained and sedentary subjects. \emph{Journal
+of Applied Physiology}, \emph{86}(1), 52-60. \doi{10.1152/jappl.1999.86.1.52}
+
+Couture, S., Massicotte, D., Lavoie, C., Hillaire-Marcel, C., &
+Péronnet, F. (2002). Oral [13C]glucose and endogenous energy substrate
+oxidation during prolonged treadmill running. \emph{Journal of Applied
+Physiology}, \emph{92}(3), 1255-1260.
+\doi{10.1152/japplphysiol.00437.2001}
+
+Péronnet, F., Massicotte, D., Brisson, G., & Hillaire-Marcel, C. (1990).
+Use of 13C substrates for metabolic studies in exercise: methodological
+considerations. \emph{Journal of Applied Physiology}, \emph{69}(3), 1047-1052.
+\doi{10.1152/jappl.1990.69.3.1047}
+
+Péronnet, F., Adopo, E., Massicotte, D., Brisson, G., &
+Hillaire-Marcel, C. (1993). Comparison of two methods for computing
+exogenous substrate oxidation using 13C-labeling. \emph{Medicine and Science
+in Sports and Exercise}, \emph{25}(2), 297-302.
 }
