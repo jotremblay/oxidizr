@@ -11,3 +11,5 @@
 ^\.claude$
 ^CLAUDE\.md$
 ^\.project-map$
+^CITATION\.cff$
+^\.DS_Store$

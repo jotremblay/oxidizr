@@ -90,6 +90,11 @@ numeric constants or calculated from control protocol data.
 \item \code{vignette("getting-started")}: Quick introduction
 \item \code{vignette("analysis-pipeline")}: Complete workflow guide
 \item \code{vignette("data-quality")}: Validation and quality control
+\item \code{vignette("stoichiometry")}: Constants and their sources
+\item \code{vignette("uncertainty")}: Propagation of measurement uncertainty
+\item \code{vignette("review-example")}: Worked example with 13C-glucose
+\item \code{vignette("peronnet-methods")}: Correspondence with the methods of
+Péronnet and co-authors
 }
 }
 

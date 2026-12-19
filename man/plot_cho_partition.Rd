@@ -4,18 +4,33 @@
 \alias{plot_cho_partition}
 \title{Plot CHO Partition}
 \usage{
-plot_cho_partition(results, by = "protocol", type = c("exo_endo", "mus_liv"))
+plot_cho_partition(
+  results,
+  by = "protocol",
+  type = c("exo_endo", "mus_liv"),
+  ...
+)
 }
 \arguments{
 \item{results}{An OxidationResults object}
 
 \item{by}{Grouping variable}
 
-\item{type}{Type of partition: "exo_endo" or "mus_liv"}
+\item{type}{Type of partition: \code{"exo_endo"} (exogenous and endogenous CHO)
+or \code{"mus_liv"} (exogenous glucose, glucose from the liver and muscle
+glycogen; Péronnet et al., 1998)}
+
+\item{...}{Other arguments of \code{\link[=plot_energy_contribution]{plot_energy_contribution()}}}
 }
 \value{
 A ggplot2 object
 }
 \description{
-Create a plot showing the partitioning of CHO oxidation sources.
+Create a stacked bar chart of the energy contributions with the
+carbohydrate sources shown apart.
+}
+\examples{
+results <- analyze_oxidation(example_study(), control_protocol = "Water",
+                             time_range = c(60, 120), validate = FALSE)
+plot_cho_partition(results, type = "mus_liv")
 }

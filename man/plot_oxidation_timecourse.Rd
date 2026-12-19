@@ -40,3 +40,8 @@ A ggplot2 object
 \description{
 Create a time course plot of substrate oxidation rates.
 }
+\examples{
+results <- analyze_oxidation(example_study(), control_protocol = "Water",
+                             validate = FALSE)
+plot_oxidation_timecourse(results, by = "protocol", error_type = "se")
+}

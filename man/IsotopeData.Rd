@@ -4,11 +4,19 @@
 \alias{IsotopeData}
 \title{Isotope Data Class}
 \arguments{
-\item{rexp}{Data frame with expired CO2 13C enrichment (delta per mil)}
+\item{rexp}{Data frame with the 13C isotopic composition of expired CO2.
+Use one unit for every table: delta 13C (per mil PDB), or 13C/C (atom
+percent). The equations are ratios of differences, so both units give
+the same result within 0.6 percent for a substrate up to +500 per mil
+(see \code{vignette("peronnet-methods")} and \code{\link[=delta_to_atom_percent]{delta_to_atom_percent()}}).}
 
 \item{rexo}{Data frame with exogenous substrate 13C enrichment}
 
-\item{rref}{Data frame with reference/baseline 13C enrichment}
+\item{rref}{Data frame with a measured reference (background) 13C
+composition of expired CO2, for example each subject's value at rest
+before the first ingestion of the labelled substrate (Péronnet et al.,
+1998). \code{\link[=analyze_oxidation]{analyze_oxidation()}} uses it when no \code{control_protocol} is given.
+Its key columns can be the ID, protocol and time columns.}
 
 \item{rpla}{Data frame with plasma glucose 13C enrichment (optional)}
 

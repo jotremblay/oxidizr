@@ -2,8 +2,6 @@ Package: oxidizr
 Title: Substrate Oxidation Analysis During Exercise
 Version: 0.1.0
 Authors@R: person("Jonathan", "Tremblay", email = "jonathan.tremblay@umontreal.ca", role = c("aut", "cre"))
-Author: Jonathan Tremblay [aut, cre]
-Maintainer: Jonathan Tremblay <jonathan.tremblay@umontreal.ca>
 Description: Analyze substrate oxidation during exercise using indirect
     calorimetry and stable isotope tracers. Calculates carbohydrate, fat, and
     protein oxidation rates with optional partitioning of exogenous vs endogenous
@@ -47,6 +45,8 @@ Suggests:
     tarchetypes,
     patchwork
 Config/testthat/edition: 3
+Config/Needs/website: pkgdown
+Language: en-US
 VignetteBuilder: knitr
 URL: https://jotremblay.github.io/oxidizr/, https://github.com/jotremblay/oxidizr
 BugReports: https://github.com/jotremblay/oxidizr/issues

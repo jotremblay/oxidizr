@@ -76,6 +76,11 @@
 #'   \item `vignette("getting-started")`: Quick introduction
 #'   \item `vignette("analysis-pipeline")`: Complete workflow guide
 #'   \item `vignette("data-quality")`: Validation and quality control
+#'   \item `vignette("stoichiometry")`: Constants and their sources
+#'   \item `vignette("uncertainty")`: Propagation of measurement uncertainty
+#'   \item `vignette("review-example")`: Worked example with 13C-glucose
+#'   \item `vignette("peronnet-methods")`: Correspondence with the methods of
+#'     Péronnet and co-authors
 #' }
 #'
 #' @keywords internal

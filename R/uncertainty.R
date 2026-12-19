@@ -206,11 +206,15 @@ uncertainty_sources <- function(study, u, base, control_protocol, rref_by_subjec
   }
 
   iso <- study@isotopes
-  if (!is.null(iso) && !is.null(control_protocol)) {
+  if (has_isotope_reference(study, control_protocol)) {
     if (v$rexp > 0) {
       add("rexp", u$kind$rexp, v$rexp, apply = function(st, z) {
         d <- st@isotopes@rexp
-        moved <- if (!is.null(st@isotopes@protocol_col)) d[[st@isotopes@protocol_col]] != control_protocol else TRUE
+        moved <- if (!is.null(st@isotopes@protocol_col) && !is.null(control_protocol)) {
+          d[[st@isotopes@protocol_col]] != control_protocol
+        } else {
+          TRUE
+        }
         d[[st@isotopes@rexp_col]] <- d[[st@isotopes@rexp_col]] + z * v$rexp * moved
         st@isotopes@rexp <- d
         st
@@ -229,8 +233,9 @@ uncertainty_sources <- function(study, u, base, control_protocol, rref_by_subjec
       })
     }
     if (identical(v$rref, "data")) {
-      sd_ok <- !is.null(base$rref) && any(!is.na(base$rref$rref_sd))
-      if (!rref_by_subject && sd_ok) {
+      sd_ok <- !is.null(base$rref) && "rref_sd" %in% names(base$rref) &&
+        any(!is.na(base$rref$rref_sd))
+      if (!rref_by_subject && sd_ok && !is.null(control_protocol)) {
         # Each row gets the control-group mean Rref. If its subject did the
         # control trial (crossover), the mean includes its own background:
         # error SD * sqrt(1 - 1/n), random, nothing shared. If not (parallel
@@ -246,7 +251,8 @@ uncertainty_sources <- function(study, u, base, control_protocol, rref_by_subjec
     } else if (v$rref > 0) {
       # With each subject's own control trial, the errors are independent
       # across subjects (random) unless the user says otherwise
-      kind <- if ("rref" %in% u$kind_set) u$kind$rref else if (rref_by_subject) "random" else u$kind$rref
+      own_rref <- rref_by_subject || is.null(control_protocol)
+      kind <- if ("rref" %in% u$kind_set) u$kind$rref else if (own_rref) "random" else u$kind$rref
       add("rref", kind, v$rref, rref = function(r, z) {
         r$rref <- r$rref + z * v$rref
         r

@@ -3,6 +3,7 @@ url: https://jotremblay.github.io/oxidizr/
 template:
   bootstrap: 5
   bootswatch: flatly
+  light-switch: true
 
 home:
   sidebar:
@@ -28,6 +29,8 @@ navbar:
           href: articles/uncertainty.html
         - text: Worked Example with 13C-Glucose
           href: articles/review-example.html
+        - text: 13C-Glucose Methods of Péronnet and Co-authors
+          href: articles/peronnet-methods.html
 
 reference:
   - title: "Data Classes"
@@ -47,6 +50,7 @@ reference:
     contents:
       - oxidation_study
       - analyze_oxidation
+      - example_study
 
   - title: "Data Validation"
     desc: "Functions for validating data quality"
@@ -88,8 +92,10 @@ reference:
       - calc_cho_partition
       - calc_exogenous_cho
       - calc_plasma_cho
+      - calc_exogenous_cho_dual
       - calc_fexo
       - calc_rref
+      - delta_to_atom_percent
       - stoich_coefficients
       - gas_yield
 

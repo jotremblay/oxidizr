@@ -5,3 +5,4 @@
 *.Rproj
 inst/doc
 .project-map/
+.DS_Store
