@@ -6,3 +6,4 @@
 inst/doc
 .project-map/
 .DS_Store
+tests/testthat/_problems/
