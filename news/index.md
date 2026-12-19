@@ -2,6 +2,109 @@
 
 ## oxidizr (development version)
 
+### Default constants and net rates
+
+- **Results change.** The default constants now follow the review of
+  indirect calorimetry and 13C tracing that oxidizr accompanies:
+  - fat: dioleoyl-palmitoyl-glycerol C55H102O6 (Livesey & Elia, 1988,
+    Table 4; Elia & Livesey, 1992, Table 1), RQ 0.7097. CHO = 4.6143
+    VCO2 - 3.2746 VO2 and fat = 1.7041 (VO2 - VCO2), against 4.6211,
+    3.2815 and 1.7137 with the TAG-type, which remains available
+    (`lipid = "tag_type"`).
+  - protein: Kleiber’s (1961) standard protein without sulfur,
+    C100H159N26O32, oxidized to urea: 1.0443 L O2/g, 0.8715 L CO2/g (RQ
+    0.835) and 2.8660 g protein per g urea, against 1.0103, 0.8436 and
+    2.9154 with the general values of Livesey & Elia (1988), which
+    remain available (`protein = "livesey_elia"`).
+  - The molar volume (22.414 L/mol) and energy values (IOM, 2005) are
+    unchanged.
+- New options `oxidation_constants(lipid = "tripalmitin")` (Kleiber,
+  1961, Table 5.6) and `protein = "kleiber"`.
+- **Results change.** Oxidation rates are no longer set to 0 when
+  negative.
+  [`calc_substrate_oxidation()`](https://jotremblay.github.io/oxidizr/reference/calc_substrate_oxidation.md),
+  [`calc_cho_partition()`](https://jotremblay.github.io/oxidizr/reference/calc_cho_partition.md),
+  [`calc_exogenous_cho()`](https://jotremblay.github.io/oxidizr/reference/calc_exogenous_cho.md)
+  and the targets helpers return net rates: a negative fat oxidation
+  above a nonprotein RER of 1 estimates net lipogenesis, and truncation
+  at 0 biased group means upward.
+
+### Bug fixes
+
+- **Results change.**
+  [`calc_sweat_loss()`](https://jotremblay.github.io/oxidizr/reference/calc_sweat_loss.md)
+  and the sweat balance used by
+  [`tar_oxidation_analysis()`](https://jotremblay.github.io/oxidizr/reference/tar_oxidation_analysis.md)
+  read molar volume and molar mass from
+  [`oxidation_constants()`](https://jotremblay.github.io/oxidizr/reference/oxidation_constants.md)
+  (default 22.414 L/mol; O2 31.9988, CO2 44.0098 and H2O 18.01528
+  g/mol). They previously hard-coded 22.4 L/mol and 32, 44 and 18 g/mol,
+  so a chosen molar volume never reached sweat loss or the protein
+  estimate that depends on it.
+- [`calc_exogenous_cho()`](https://jotremblay.github.io/oxidizr/reference/calc_exogenous_cho.md)
+  and the targets helpers turned missing enrichment values into 0
+  (`pmax(x, 0, na.rm = TRUE)`); they now stay `NA`.
+
+### Constants, uncertainty and summaries
+
+- [`oxidation_constants()`](https://jotremblay.github.io/oxidizr/reference/oxidation_constants.md)
+  builds the constant set from documented options for the lipid
+  (TAG-type, dioleoyl-palmitoyl-glycerol, palmitoyl-stearoyl-oleoyl-
+  glycerol, mean fatty acid), the molar volume (22.414, 22.4, real
+  gases), the protein factors and the energy per gram. Each option names
+  its source. `analyze_oxidation(constants = )` passes the set to every
+  step.
+- [`analyze_oxidation()`](https://jotremblay.github.io/oxidizr/reference/analyze_oxidation.md)
+  propagates measurement uncertainty
+  ([`oxidation_uncertainty()`](https://jotremblay.github.io/oxidizr/reference/oxidation_uncertainty.md)):
+  first order (GUM) by default, Monte Carlo as an option. Results gain
+  `<var>_u` and its systematic part `<var>_u_sys`, and the new
+  `uncertainty` slot holds each contribution. By default only what the
+  data show is propagated: replicate SDs with the VO2-VCO2 replicate
+  correlation (`aggregate = TRUE`), and the control-group SD of Rref
+  (random only for subjects who did the control trial; random plus a
+  systematic group-mean part for subjects who did not).
+- [`uncertainty_budget()`](https://jotremblay.github.io/oxidizr/reference/uncertainty_budget.md)
+  ranks the sources of uncertainty of one variable;
+  [`compare_constants()`](https://jotremblay.github.io/oxidizr/reference/compare_constants.md)
+  shows the results under other constant sets.
+- `calc_rref(by_subject = TRUE)` and
+  `analyze_oxidation(rref_by_subject = TRUE)` take Rref from each
+  subject’s own control trial (crossover studies). A subject with no own
+  control value gets an NA exogenous CHO, with a warning.
+- [`calc_rref()`](https://jotremblay.github.io/oxidizr/reference/calc_rref.md)’s
+  `n` now counts non-missing values.
+- [`summary()`](https://rdrr.io/r/base/summary.html) of OxidationResults
+  uses the subject as the unit, and includes `protein_ox`.
+- The report template states the constants that the analysis used.
+- [`aggregate_calorimetry()`](https://jotremblay.github.io/oxidizr/reference/aggregate_calorimetry.md)
+  keeps the SD and number of replicates.
+- [`summarize_oxidation()`](https://jotremblay.github.io/oxidizr/reference/summarize_oxidation.md)
+  gives mean, SD, SE and t-based CI with the subject as the unit.
+  [`summarize_energy()`](https://jotremblay.github.io/oxidizr/reference/summarize_energy.md),
+  [`tbl_oxidation_summary()`](https://jotremblay.github.io/oxidizr/reference/tbl_oxidation_summary.md),
+  [`tbl_energy_contribution()`](https://jotremblay.github.io/oxidizr/reference/tbl_energy_contribution.md),
+  the time-course plots and
+  [`quick_summary()`](https://jotremblay.github.io/oxidizr/reference/quick_summary.md)
+  use it; the tables and plots take `error = "sd"`, `"se"` or `"ci"` and
+  `level`. **Results change:** the tables and
+  [`quick_summary()`](https://jotremblay.github.io/oxidizr/reference/quick_summary.md)
+  used to pool every subject x time row, so their n and SD were per row.
+- New vignette,
+  [`vignette("uncertainty")`](https://jotremblay.github.io/oxidizr/articles/uncertainty.md).
+
+### Bug fixes (crossover designs)
+
+- [`calc_exogenous_cho()`](https://jotremblay.github.io/oxidizr/reference/calc_exogenous_cho.md),
+  [`calc_plasma_cho()`](https://jotremblay.github.io/oxidizr/reference/calc_plasma_cho.md)
+  and
+  [`calc_cho_partition()`](https://jotremblay.github.io/oxidizr/reference/calc_cho_partition.md)
+  join the isotope data by subject, time and protocol. Before, with one
+  subject in several protocols, rows were duplicated across protocols.
+- The 13C steps now stop with a clear message when the calorimetry data
+  have several rows for one subject, protocol and time (use
+  `aggregate = TRUE`).
+
 ### Changes to results
 
 - `stoich_coefficients` is now computed from balanced reactions when the

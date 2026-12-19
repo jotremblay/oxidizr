@@ -408,13 +408,20 @@ Aggregate data by time point across subjects:
 calo_agg <- aggregate_calorimetry(calo)
 
 head(calo_agg@data)
-#>   id time  protocol      vo2     vco2
-#> 1  1   30   Control 2.705644 2.324720
-#> 2  1   30 Treatment 2.560640 2.135806
-#> 3  1   60   Control 2.415295 2.256673
-#> 4  1   60 Treatment 2.484081 2.351938
-#> 5  1   90   Control 2.554469 2.390980
-#> 6  1   90 Treatment 2.726728 2.202633
+#>   id time  protocol gas_cor      vo2 vo2_sd vo2_n     vco2 vco2_sd vco2_n
+#> 1  1   30   Control       0 2.705644     NA     1 2.324720      NA      1
+#> 2  1   30 Treatment       0 2.560640     NA     1 2.135806      NA      1
+#> 3  1   60   Control       0 2.415295     NA     1 2.256673      NA      1
+#> 4  1   60 Treatment       0 2.484081     NA     1 2.351938      NA      1
+#> 5  1   90   Control       0 2.554469     NA     1 2.390980      NA      1
+#> 6  1   90 Treatment       0 2.726728     NA     1 2.202633      NA      1
+#>   n_replicates
+#> 1            1
+#> 2            1
+#> 3            1
+#> 4            1
+#> 5            1
+#> 6            1
 ```
 
 ------------------------------------------------------------------------
@@ -437,16 +444,16 @@ oxidation |>
 #> # A tibble: 10 × 5
 #>       id  time cho_total fat_total   rer
 #>    <int> <dbl>     <dbl>     <dbl> <dbl>
-#>  1     1    30      1.86    0.653  0.859
-#>  2     1    60      2.50    0.272  0.934
-#>  3     1    90      2.67    0.280  0.936
-#>  4     1   120      1.71    0.655  0.853
-#>  5     1    30      1.47    0.728  0.834
-#>  6     1    60      2.72    0.226  0.947
-#>  7     1    90      1.23    0.898  0.808
-#>  8     1   120      3.27    0.0214 0.995
-#>  9     2    30      1.19    0.950  0.802
-#> 10     2    60      2.82    0.192  0.955
+#>  1     1    30      1.87    0.649  0.859
+#>  2     1    60      2.50    0.270  0.934
+#>  3     1    90      2.67    0.279  0.936
+#>  4     1   120      1.71    0.651  0.853
+#>  5     1    30      1.47    0.724  0.834
+#>  6     1    60      2.72    0.225  0.947
+#>  7     1    90      1.23    0.893  0.808
+#>  8     1   120      3.27    0.0213 0.995
+#>  9     2    30      1.20    0.945  0.802
+#> 10     2    60      2.82    0.191  0.955
 ```
 
 ### Energy Contributions
@@ -467,12 +474,12 @@ energy |>
 #> # A tibble: 6 × 5
 #>      id  time e_total pct_cho_total pct_fat
 #>   <int> <dbl>   <dbl>         <dbl>   <dbl>
-#> 1     1    30    13.1          52.9    47.1
-#> 2     1    60    11.9          78.4    21.6
-#> 3     1    90    12.6          78.9    21.1
-#> 4     1   120    12.5          50.7    49.3
-#> 5     1    30    12.3          44.3    55.7
-#> 6     1    60    12.2          82.5    17.5
+#> 1     1    30    13.1          53.1    46.9
+#> 2     1    60    11.9          78.5    21.5
+#> 3     1    90    12.6          79.0    21.0
+#> 4     1   120    12.5          50.9    49.1
+#> 5     1    30    12.3          44.4    55.6
+#> 6     1    60    12.2          82.6    17.4
 ```
 
 ### Complete Analysis with analyze_oxidation()
@@ -506,12 +513,12 @@ head(rates)
 #> # A tibble: 6 × 10
 #>      id  time protocol  cho_total fat_total protein_ox   rer rer_np vo2_lmin
 #>   <int> <dbl> <chr>         <dbl>     <dbl>      <dbl> <dbl>  <dbl>    <dbl>
-#> 1     1    30 Control        1.86     0.653          0 0.859  0.859     2.71
-#> 2     1    60 Control        2.50     0.272          0 0.934  0.934     2.42
-#> 3     1    90 Control        2.67     0.280          0 0.936  0.936     2.55
-#> 4     1   120 Control        1.71     0.655          0 0.853  0.853     2.59
-#> 5     1    30 Treatment      1.47     0.728          0 0.834  0.834     2.56
-#> 6     1    60 Treatment      2.72     0.226          0 0.947  0.947     2.48
+#> 1     1    30 Control        1.87     0.649          0 0.859  0.859     2.71
+#> 2     1    60 Control        2.50     0.270          0 0.934  0.934     2.42
+#> 3     1    90 Control        2.67     0.279          0 0.936  0.936     2.55
+#> 4     1   120 Control        1.71     0.651          0 0.853  0.853     2.59
+#> 5     1    30 Treatment      1.47     0.724          0 0.834  0.834     2.56
+#> 6     1    60 Treatment      2.72     0.225          0 0.947  0.947     2.48
 #> # ℹ 1 more variable: vco2_lmin <dbl>
 
 # Get energy contributions
@@ -520,23 +527,27 @@ head(energy_df)
 #> # A tibble: 6 × 17
 #>      id  time protocol  cho_total fat_total protein_ox   rer rer_np vo2_lmin
 #>   <int> <dbl> <chr>         <dbl>     <dbl>      <dbl> <dbl>  <dbl>    <dbl>
-#> 1     1    30 Control        1.86     0.653          0 0.859  0.859     2.71
-#> 2     1    60 Control        2.50     0.272          0 0.934  0.934     2.42
-#> 3     1    90 Control        2.67     0.280          0 0.936  0.936     2.55
-#> 4     1   120 Control        1.71     0.655          0 0.853  0.853     2.59
-#> 5     1    30 Treatment      1.47     0.728          0 0.834  0.834     2.56
-#> 6     1    60 Treatment      2.72     0.226          0 0.947  0.947     2.48
+#> 1     1    30 Control        1.87     0.649          0 0.859  0.859     2.71
+#> 2     1    60 Control        2.50     0.270          0 0.934  0.934     2.42
+#> 3     1    90 Control        2.67     0.279          0 0.936  0.936     2.55
+#> 4     1   120 Control        1.71     0.651          0 0.853  0.853     2.59
+#> 5     1    30 Treatment      1.47     0.724          0 0.834  0.834     2.56
+#> 6     1    60 Treatment      2.72     0.225          0 0.947  0.947     2.48
 #> # ℹ 8 more variables: vco2_lmin <dbl>, e_cho_total <dbl>, e_fat <dbl>,
 #> #   e_protein <dbl>, e_total <dbl>, pct_cho_total <dbl>, pct_fat <dbl>,
 #> #   pct_protein <dbl>
 
 # Summary statistics
 summary(results, by = "protocol")
-#> # A tibble: 2 × 6
-#>   protocol  cho_total_mean cho_total_sd fat_total_mean fat_total_sd     n
-#>   <chr>              <dbl>        <dbl>          <dbl>        <dbl> <int>
-#> 1 Control             2.36        0.867          0.421        0.340    20
-#> 2 Treatment           2.62        0.713          0.288        0.279    20
+#> # A tibble: 2 × 17
+#>   protocol      n cho_total_mean cho_total_sd cho_total_se cho_total_ci_low
+#>   <chr>     <int>          <dbl>        <dbl>        <dbl>            <dbl>
+#> 1 Control       5           2.36        0.423        0.189             1.84
+#> 2 Treatment     5           2.62        0.326        0.146             2.21
+#> # ℹ 11 more variables: cho_total_ci_high <dbl>, fat_total_mean <dbl>,
+#> #   fat_total_sd <dbl>, fat_total_se <dbl>, fat_total_ci_low <dbl>,
+#> #   fat_total_ci_high <dbl>, protein_ox_mean <dbl>, protein_ox_sd <dbl>,
+#> #   protein_ox_se <dbl>, protein_ox_ci_low <dbl>, protein_ox_ci_high <dbl>
 ```
 
 ------------------------------------------------------------------------
@@ -583,9 +594,10 @@ tbl_oxidation_summary(results, by = "protocol")
 ```
 
 | **protocol** | **n** | Total CHO (g/min) | Fat (g/min) | Protein (g/min) |
-|--------------|-------|-------------------|-------------|-----------------|
-| Control      | 20    | 2.36 ± 0.87       | 0.42 ± 0.34 | 0.00 ± 0.00     |
-| Treatment    | 20    | 2.62 ± 0.71       | 0.29 ± 0.28 | 0.00 ± 0.00     |
+|----|----|----|----|----|
+| Control | 5 | 2.36 ± 0.42 | 0.37 ± 0.22 | 0.00 ± 0.00 |
+| Treatment | 5 | 2.62 ± 0.33 | 0.26 ± 0.16 | 0.00 ± 0.00 |
+| Mean ± SD; n = number of subjects. |  |  |  |  |
 
 #### Energy Contributions
 
@@ -596,8 +608,9 @@ tbl_energy_contribution(results, by = "protocol")
 
 | **protocol** | **n** | CHO (kcal/min) | Fat (kcal/min) | Protein (kcal/min) | Total (kcal/min) | CHO (%) | Fat (%) | Protein (%) |
 |----|----|----|----|----|----|----|----|----|
-| Control | 20 | 8.8 ± 3.2 | 4.0 ± 3.2 | 0.0 ± 0.0 | 12.8 ± 0.9 | 68.9 ± 24.0 | 31.1 ± 24.0 | 0.0 ± 0.0 |
-| Treatment | 20 | 9.7 ± 2.7 | 2.7 ± 2.6 | 0.0 ± 0.0 | 12.5 ± 0.7 | 78.3 ± 20.8 | 21.7 ± 20.8 | 0.0 ± 0.0 |
+| Control | 5 | 8.8 ± 1.6 | 3.5 ± 2.1 | 0.0 ± 0.0 | 12.3 ± 0.5 | 73.0 ± 15.6 | 27.0 ± 15.6 | 0.0 ± 0.0 |
+| Treatment | 5 | 9.7 ± 1.2 | 2.4 ± 1.5 | 0.0 ± 0.0 | 12.2 ± 0.3 | 80.8 ± 11.7 | 19.2 ± 11.7 | 0.0 ± 0.0 |
+| Mean ± SD; n = number of subjects. |  |  |  |  |  |  |  |  |
 
 #### Data Completeness
 

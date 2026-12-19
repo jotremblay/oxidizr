@@ -10,7 +10,8 @@ plot_rer_timecourse(
   by = NULL,
   time_col = "time",
   show_error = TRUE,
-  error_type = c("sd", "se")
+  error_type = c("sd", "se", "ci"),
+  level = 0.95
 )
 ```
 
@@ -34,7 +35,13 @@ plot_rer_timecourse(
 
 - error_type:
 
-  Type of error bars: "sd" or "se"
+  Type of error bars: "sd", "se" or "ci" (t-based confidence interval).
+  Means and errors are computed across subjects with
+  [`summarize_oxidation()`](https://jotremblay.github.io/oxidizr/reference/summarize_oxidation.md).
+
+- level:
+
+  Confidence level when `error_type = "ci"` (default 0.95)
 
 ## Value
 

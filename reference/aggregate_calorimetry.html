@@ -22,6 +22,8 @@
     <li><a class="dropdown-item" href="../articles/analysis-pipeline.html">Complete Analysis Pipeline</a></li>
     <li><a class="dropdown-item" href="../articles/data-quality.html">Data Validation &amp; Quality</a></li>
     <li><a class="dropdown-item" href="../articles/stoichiometry.html">Stoichiometry of Substrate Oxidation</a></li>
+    <li><a class="dropdown-item" href="../articles/uncertainty.html">Uncertainty in Substrate Oxidation</a></li>
+    <li><a class="dropdown-item" href="../articles/review-example.html">Worked Example with 13C-Glucose</a></li>
   </ul></li>
 <li class="nav-item"><a class="nav-link" href="../news/index.html">Changelog</a></li>
       </ul><ul class="navbar-nav"><li class="nav-item"><form class="form-inline" role="search">
@@ -68,6 +70,14 @@
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
     <p>A CalorimetryData object with aggregated data</p>
+    </div>
+    <div class="section level2">
+    <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
+    <p>The result also holds, for each group, the SD and the number of non-missing
+replicates of each gas (<code>&lt;vo2_col&gt;_sd</code>, <code>&lt;vo2_col&gt;_n</code>, and the same for
+VCO2), the correlation of the VO2 and VCO2 replicates (<code>gas_cor</code>) and the
+number of rows (<code>n_replicates</code>). <code><a href="oxidation_uncertainty.html">oxidation_uncertainty()</a></code> uses them for
+the uncertainty of each mean (SD / sqrt(n), with the correlation).</p>
     </div>
 
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>

@@ -10,7 +10,8 @@ methods), and energy contributions.
 tar_oxidation_analysis(
   cleaned_data,
   exercise_duration = 120,
-  baseline_water_ml = 2000
+  baseline_water_ml = 2000,
+  constants = oxidation_constants()
 )
 ```
 
@@ -29,6 +30,13 @@ tar_oxidation_analysis(
 
   Water intake (mL) not recorded in `water_ingested`, added to the fluid
   balance (default: 2000, the study protocol)
+
+- constants:
+
+  The constants of the calculations, from
+  [`oxidation_constants()`](https://jotremblay.github.io/oxidizr/reference/oxidation_constants.md)
+  (default: the oxidizr defaults). The sweat balance reads
+  `molar_volume` and `molar_mass` from this set.
 
 ## Value
 

@@ -13,3 +13,7 @@
   Control](https://jotremblay.github.io/oxidizr/articles/data-quality.md):
 - [Stoichiometry of Substrate
   Oxidation](https://jotremblay.github.io/oxidizr/articles/stoichiometry.md):
+- [Uncertainty in Substrate
+  Oxidation](https://jotremblay.github.io/oxidizr/articles/uncertainty.md):
+- [Worked Example: Fuel Selection with
+  13C-Glucose](https://jotremblay.github.io/oxidizr/articles/review-example.md):

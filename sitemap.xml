@@ -7,7 +7,9 @@
 <url><loc>https://jotremblay.github.io/oxidizr/articles/data-quality.html</loc></url>
 <url><loc>https://jotremblay.github.io/oxidizr/articles/getting-started.html</loc></url>
 <url><loc>https://jotremblay.github.io/oxidizr/articles/index.html</loc></url>
+<url><loc>https://jotremblay.github.io/oxidizr/articles/review-example.html</loc></url>
 <url><loc>https://jotremblay.github.io/oxidizr/articles/stoichiometry.html</loc></url>
+<url><loc>https://jotremblay.github.io/oxidizr/articles/uncertainty.html</loc></url>
 <url><loc>https://jotremblay.github.io/oxidizr/authors.html</loc></url>
 <url><loc>https://jotremblay.github.io/oxidizr/index.html</loc></url>
 <url><loc>https://jotremblay.github.io/oxidizr/news/index.html</loc></url>
@@ -44,6 +46,7 @@
 <url><loc>https://jotremblay.github.io/oxidizr/reference/calorimetry_thresholds.html</loc></url>
 <url><loc>https://jotremblay.github.io/oxidizr/reference/check_consistency.html</loc></url>
 <url><loc>https://jotremblay.github.io/oxidizr/reference/check_required_cols.html</loc></url>
+<url><loc>https://jotremblay.github.io/oxidizr/reference/compare_constants.html</loc></url>
 <url><loc>https://jotremblay.github.io/oxidizr/reference/create_quality_report_template.html</loc></url>
 <url><loc>https://jotremblay.github.io/oxidizr/reference/create_report_template.html</loc></url>
 <url><loc>https://jotremblay.github.io/oxidizr/reference/detect_outliers_iqr.html</loc></url>
@@ -67,7 +70,9 @@
 <url><loc>https://jotremblay.github.io/oxidizr/reference/list_columns.html</loc></url>
 <url><loc>https://jotremblay.github.io/oxidizr/reference/normalize_gas_units.html</loc></url>
 <url><loc>https://jotremblay.github.io/oxidizr/reference/oxidation.html</loc></url>
+<url><loc>https://jotremblay.github.io/oxidizr/reference/oxidation_constants.html</loc></url>
 <url><loc>https://jotremblay.github.io/oxidizr/reference/oxidation_study.html</loc></url>
+<url><loc>https://jotremblay.github.io/oxidizr/reference/oxidation_uncertainty.html</loc></url>
 <url><loc>https://jotremblay.github.io/oxidizr/reference/oxidizr-classes.html</loc></url>
 <url><loc>https://jotremblay.github.io/oxidizr/reference/oxidizr-generics.html</loc></url>
 <url><loc>https://jotremblay.github.io/oxidizr/reference/oxidizr-hooks.html</loc></url>
@@ -94,6 +99,7 @@
 <url><loc>https://jotremblay.github.io/oxidizr/reference/steady-state.html</loc></url>
 <url><loc>https://jotremblay.github.io/oxidizr/reference/stoich_coefficients.html</loc></url>
 <url><loc>https://jotremblay.github.io/oxidizr/reference/summarize_energy.html</loc></url>
+<url><loc>https://jotremblay.github.io/oxidizr/reference/summarize_oxidation.html</loc></url>
 <url><loc>https://jotremblay.github.io/oxidizr/reference/summarize_steady_state.html</loc></url>
 <url><loc>https://jotremblay.github.io/oxidizr/reference/tables.html</loc></url>
 <url><loc>https://jotremblay.github.io/oxidizr/reference/tar_generate_figures.html</loc></url>
@@ -110,6 +116,7 @@
 <url><loc>https://jotremblay.github.io/oxidizr/reference/tbl_subjects.html</loc></url>
 <url><loc>https://jotremblay.github.io/oxidizr/reference/tbl_validation_summary.html</loc></url>
 <url><loc>https://jotremblay.github.io/oxidizr/reference/theme_oxidizr.html</loc></url>
+<url><loc>https://jotremblay.github.io/oxidizr/reference/uncertainty_budget.html</loc></url>
 <url><loc>https://jotremblay.github.io/oxidizr/reference/urea_thresholds.html</loc></url>
 <url><loc>https://jotremblay.github.io/oxidizr/reference/utils.html</loc></url>
 <url><loc>https://jotremblay.github.io/oxidizr/reference/validate_calorimetry.html</loc></url>

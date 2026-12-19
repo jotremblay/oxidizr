@@ -46,22 +46,27 @@ A tibble with CHO and fat oxidation rates (g/min)
 
 The coefficients come from
 [stoich_coefficients](https://jotremblay.github.io/oxidizr/reference/stoich_coefficients.md),
-which solves the balanced oxidation reactions of glucose and a
-triacylglycerol (Telmosse, 2022; see
+which solves the balanced oxidation reactions of glucose and
+dioleoyl-palmitoyl-glycerol (see
 [`vignette("stoichiometry")`](https://jotremblay.github.io/oxidizr/articles/stoichiometry.md)).
 With the default coefficients:
 
 Non-protein gas exchange:
 
-- VO2np = VO2 - protein_ox \* 1.0103
+- VO2np = VO2 - protein_ox \* 1.0443
 
-- VCO2np = VCO2 - protein_ox \* 0.8436
+- VCO2np = VCO2 - protein_ox \* 0.8715
 
 Substrate oxidation:
 
-- CHO (g/min) = 4.6211 \* VCO2np - 3.2815 \* VO2np
+- CHO (g/min) = 4.6143 \* VCO2np - 3.2746 \* VO2np
 
-- Fat (g/min) = 1.7137 \* VO2np - 1.7137 \* VCO2np
+- Fat (g/min) = 1.7041 \* VO2np - 1.7041 \* VCO2np
+
+The rates are net rates and are not truncated at zero. A negative fat
+oxidation (nonprotein RER above 1) estimates net lipogenesis, and a
+negative CHO oxidation (nonprotein RER below the RQ of fat) estimates
+net gluconeogenesis or a measurement problem (Frayn, 1983).
 
 If `protein_ox` is a data frame, it is joined by the ID column, and also
 by the protocol column when both tables have it. Each calorimetry row

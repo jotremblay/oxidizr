@@ -22,6 +22,8 @@
     <li><a class="dropdown-item" href="../articles/analysis-pipeline.html">Complete Analysis Pipeline</a></li>
     <li><a class="dropdown-item" href="../articles/data-quality.html">Data Validation &amp; Quality</a></li>
     <li><a class="dropdown-item" href="../articles/stoichiometry.html">Stoichiometry of Substrate Oxidation</a></li>
+    <li><a class="dropdown-item" href="../articles/uncertainty.html">Uncertainty in Substrate Oxidation</a></li>
+    <li><a class="dropdown-item" href="../articles/review-example.html">Worked Example with 13C-Glucose</a></li>
   </ul></li>
 <li class="nav-item"><a class="nav-link" href="../news/index.html">Changelog</a></li>
       </ul><ul class="navbar-nav"><li class="nav-item"><form class="form-inline" role="search">
@@ -63,13 +65,13 @@
 
 <dt id="arg-vo-factor">vo2_factor<a class="anchor" aria-label="anchor" href="#arg-vo-factor"></a></dt>
 <dd><p>L O2 used per g protein (default:
-<code>stoich_coefficients$protein_vo2</code>, 1.0103 L/g: 19.68 kJ/g divided by
-19.48 kJ/L O2, Livesey &amp; Elia, 1988, Table 6)</p></dd>
+<code>stoich_coefficients$protein_vo2</code>, 1.0443 L/g for Kleiber's standard
+protein without sulfur oxidized to urea)</p></dd>
 
 
 <dt id="arg-vco-factor">vco2_factor<a class="anchor" aria-label="anchor" href="#arg-vco-factor"></a></dt>
 <dd><p>L CO2 produced per g protein (default:
-<code>stoich_coefficients$protein_vco2</code>, 0.8436 L/g: vo2_factor times RQ 0.835)</p></dd>
+<code>stoich_coefficients$protein_vco2</code>, 0.8715 L/g, RQ 0.835)</p></dd>
 
 </dl></div>
     <div class="section level2">

@@ -96,12 +96,12 @@ head(oxidation)
 #> # A tibble: 6 × 10
 #>      id  time protocol cho_total fat_total protein_ox   rer rer_np vo2_lmin
 #>   <int> <dbl> <chr>        <dbl>     <dbl>      <dbl> <dbl>  <dbl>    <dbl>
-#> 1     1    30 Control       3.78    0               0 1.08   1.08      2.22
-#> 2     1    60 Control       2.59    0.306           0 0.930  0.930     2.55
-#> 3     1    90 Control       2.82    0               0 1.01   1.01      2.01
-#> 4     1   120 Control       3.11    0.0880          0 0.979  0.979     2.50
-#> 5     2    30 Control       3.76    0               0 1.02   1.02      2.62
-#> 6     2    60 Control       1.58    0.770           0 0.835  0.835     2.73
+#> 1     1    30 Control       3.78   -0.296           0 1.08   1.08      2.22
+#> 2     1    60 Control       2.59    0.304           0 0.930  0.930     2.55
+#> 3     1    90 Control       2.82   -0.0452          0 1.01   1.01      2.01
+#> 4     1   120 Control       3.11    0.0875          0 0.979  0.979     2.50
+#> 5     2    30 Control       3.76   -0.0910          0 1.02   1.02      2.62
+#> 6     2    60 Control       1.58    0.765           0 0.835  0.835     2.73
 #> # ℹ 1 more variable: vco2_lmin <dbl>
 ```
 
@@ -121,12 +121,12 @@ energy |>
 #> # A tibble: 6 × 5
 #>      id  time pct_cho_total pct_fat e_total
 #>   <int> <dbl>         <dbl>   <dbl>   <dbl>
-#> 1     1    30         100      0       14.0
-#> 2     1    60          77.0   23.0     12.5
-#> 3     1    90         100      0       10.5
-#> 4     1   120          93.3    6.70    12.4
-#> 5     2    30         100      0       14.0
-#> 6     2    60          44.7   55.3     13.1
+#> 1     1    30         125.   -24.8     11.3
+#> 2     1    60          77.1   22.9     12.5
+#> 3     1    90         104.    -4.25    10.1
+#> 4     1   120          93.3    6.66    12.4
+#> 5     2    30         107.    -6.54    13.1
+#> 6     2    60          44.9   55.1     13.1
 ```
 
 ### 6. Visualize Results
@@ -174,9 +174,10 @@ tbl_oxidation_summary(results, by = "protocol")
 ```
 
 | **protocol** | **n** | Total CHO (g/min) | Fat (g/min) | Protein (g/min) |
-|--------------|-------|-------------------|-------------|-----------------|
-| Control      | 10    | 2.60 ± 0.86       | 0.28 ± 0.31 | 0.00 ± 0.00     |
-| Treatment    | 10    | 2.68 ± 1.29       | 0.38 ± 0.37 | 0.00 ± 0.00     |
+|----|----|----|----|----|
+| Control | 3 | 2.42 ± 0.81 | 0.30 ± 0.32 | 0.00 ± 0.00 |
+| Treatment | 3 | 2.72 ± 0.41 | 0.22 ± 0.15 | 0.00 ± 0.00 |
+| Mean ± SD; n = number of subjects. |  |  |  |  |
 
 ## Advanced: Using Isotope Tracers
 
@@ -215,20 +216,22 @@ plot_cho_partition(results, by = "protocol")
 ### Stoichiometric Equations
 
 The coefficients come from the balanced oxidation reactions of glucose
-and of a representative triacylglycerol (TAG-type C53.4H99.2O6),
-following Telmosse (2022), with a molar volume of 22.414 L/mol (Livesey
-& Elia, 1988). See
+and of dioleoyl-palmitoyl-glycerol (C55H102O6), the reference fat of
+Livesey & Elia (1988), with a molar volume of 22.414 L/mol. Protein is
+Kleiber’s standard protein without sulfur, oxidized to urea (1.0443 L O2
+and 0.8715 L CO2 per g). The rates are net rates and are not truncated
+at zero. See
 [`vignette("stoichiometry")`](https://jotremblay.github.io/oxidizr/articles/stoichiometry.md)
 for the derivation and the reasons for each choice.
 
 **Carbohydrate oxidation:**
 ``` math
-CHO\ (g/min) = 4.6211 \times VCO_2 - 3.2815 \times VO_2
+CHO\ (g/min) = 4.6143 \times VCO_2 - 3.2746 \times VO_2
 ```
 
 **Fat oxidation:**
 ``` math
-Fat\ (g/min) = 1.7137 \times VO_2 - 1.7137 \times VCO_2
+Fat\ (g/min) = 1.7041 \times VO_2 - 1.7041 \times VCO_2
 ```
 
 ### Exogenous CHO from Isotopes

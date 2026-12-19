@@ -11,7 +11,8 @@ calc_cho_partition(
   cho_exo,
   cho_pla = NULL,
   id_col = NULL,
-  time_col = NULL
+  time_col = NULL,
+  protocol_col = "protocol"
 )
 ```
 
@@ -36,6 +37,12 @@ calc_cho_partition(
 - time_col:
 
   Name of the time column (auto-detected if NULL)
+
+- protocol_col:
+
+  Name of the protocol column (default: "protocol"). When all inputs
+  have it, it is part of the join keys, so that each protocol of a
+  crossover study keeps its own values.
 
 ## Value
 

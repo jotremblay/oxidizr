@@ -44,9 +44,9 @@ holds the solution:
 
 round(unlist(stoich_coefficients), 4)
 #>       cho_vo2      cho_vco2       fat_vo2      fat_vco2   protein_vo2 
-#>       -3.2815        4.6211        1.7137       -1.7137        1.0103 
+#>       -3.2746        4.6143        1.7041       -1.7041        1.0443 
 #>  protein_vco2  protein_urea co2_cho_ratio 
-#>        0.8436        2.9154        0.7465
+#>        0.8715        2.8660        0.7465
 ```
 
 These are the defaults of
@@ -116,9 +116,17 @@ they are not, there is no way to know whether the intensity-specific
 estimates are correct (p. 44). oxidizr therefore expresses CHO oxidation
 in grams of glucose.
 
-## Lipid: the TAG-type C53.4H99.2O6
+## Lipid: dioleoyl-palmitoyl-glycerol
 
-C53.4H99.2O6 + 75.2 O2 → 53.4 CO2 + 49.6 H2O
+C55H102O6 + 77.5 O2 → 55 CO2 + 51 H2O
+
+oxidizr uses dioleoyl-palmitoyl-glycerol, a glycerol carrying one
+palmitic and two oleic acids, the reference fat of Livesey & Elia (1988,
+Table 4: RQ 0.7097) and Elia & Livesey (1992, Table 1). It is close to
+the average triacylglycerol of human adipose tissue computed by Péronnet
+& Massicotte (1991) from 13 fatty acids, C54.81H100.14O6. At 22.414
+L/mol it uses 2.0212 L O2/g and produces 1.4344 L CO2/g. The other
+lipids below remain available through `oxidation_constants(lipid = )`.
 
 Each triacylglycerol is made of three fatty acids, drawn from about
 forty in humans and bound to glycerol in a random arrangement (Berry et
@@ -126,9 +134,9 @@ al., 1986; Livesey & Elia, 1988). Calorimetry therefore needs one
 formula that stands for the TAGs most often oxidized, a “TAG-type”
 (p. 20). The thesis uses C53.4H99.2O6 because it matches the
 coefficients of the Institute of Medicine (2005): RQ 0.71 and 9.44
-kcal/g. The atom counts are not whole numbers because the formula stands
-for a mixture (p. 20). With 22.4 L/mol and 836 g/mol, it uses 2.015 L
-O2/g and produces 1.431 L CO2/g (p. 21).
+kcal/g (`lipid = "tag_type"`). The atom counts are not whole numbers
+because the formula stands for a mixture (p. 20). With 22.4 L/mol and
+836 g/mol, it uses 2.015 L O2/g and produces 1.431 L CO2/g (p. 21).
 
 The thesis then argues that the exact formula cannot be known
 (pp. 45-46):
@@ -159,8 +167,9 @@ have no answer, nor practical interest (p. 46).
 
 The table below repeats the comparison at VO2 = 2.50 and VCO2 = 2.30
 L/min (RER 0.92), all at 22.414 L/mol. It adds
-dioleoyl-palmitoyl-glycerol, the reference fat of Livesey & Elia (1988,
-Table 4: RQ 0.7097, 39.5 kJ/g); this row is not in the thesis.
+dioleoyl-palmitoyl-glycerol, the oxidizr default (Livesey & Elia, 1988,
+Table 4: RQ 0.7097, 39.5 kJ/g), and tripalmitin, the fat of Kleiber
+(1961, Table 5.6); these rows are not in the thesis.
 
 ``` r
 
@@ -168,6 +177,7 @@ lipids <- list(
   "TAG-type (Telmosse, 2022)" = c(C = 53.4, H = 99.2, O = 6),
   "Palmitoyl-stearoyl-oleoyl-glycerol (Frayn, 1983)" = c(C = 55, H = 104, O = 6),
   "Dioleoyl-palmitoyl-glycerol (Livesey & Elia, 1988)" = c(C = 55, H = 102, O = 6),
+  "Tripalmitin (Kleiber, 1961)" = c(C = 51, H = 98, O = 6),
   "Mean fatty acid (Péronnet & Massicotte, 1991)" = c(C = 17.2702, H = 32.7142, O = 2)
 )
 glc <- gas_yield(glucose)
@@ -186,6 +196,7 @@ knitr::kable(compare, digits = 4)
 | TAG-type (Telmosse, 2022) | 2.0129 | 1.4294 | 0.7101 | 2.4248 | 0.3427 |
 | Palmitoyl-stearoyl-oleoyl-glycerol (Frayn, 1983) | 2.0295 | 1.4311 | 0.7051 | 2.4404 | 0.3342 |
 | Dioleoyl-palmitoyl-glycerol (Livesey & Elia, 1988) | 2.0212 | 1.4344 | 0.7097 | 2.4262 | 0.3408 |
+| Tripalmitin (Kleiber, 1961) | 2.0128 | 1.4159 | 0.7034 | 2.4456 | 0.3351 |
 | Mean fatty acid (Péronnet & Massicotte, 1991) | 2.0117 | 1.4210 | 0.7064 | 2.4366 | 0.3386 |
 
 ## Protein
@@ -208,12 +219,21 @@ protein mass and cannot be measured independently (p. 22). As for
 lipids, the thesis judges that the choice of protein formula has neither
 theoretical nor practical interest (p. 48).
 
-oxidizr takes the general protein values of Livesey & Elia (1988, Table
-6), which the Institute of Medicine (2005) repeats: 19.68 kJ/g divided
-by 19.48 kJ/L O2 gives 1.0103 L O2/g; with an RQ of 0.835, 0.8436 L
-CO2/g. The urea factor is 6.25 g of protein per g of nitrogen (Livesey &
-Elia, 1988, p. 620) times the nitrogen fraction of urea (0.46646),
-2.9154 g of protein per g of urea.
+oxidizr uses Kleiber’s standard protein (1961, Table 4.2: 53% C, 7% H,
+16% N, 23% O and 1% S by weight), the protein that Elia & Livesey (1992,
+Table 1) wrote as C100H159N26O32S0.7. Kleiber (1961, p. 85) judged its
+sulfur small enough to neglect, so oxidizr leaves it out. With urea as
+the end product:
+
+C100H159N26O32 + 104.25 O2 → 87 CO2 + 53.5 H2O + 13 CO(NH2)2
+
+At 22.414 L/mol this gives 1.0443 L O2/g, 0.8715 L CO2/g and an RQ of
+0.835, the value of Livesey & Elia (1988, Table 6) and the Institute of
+Medicine (2005). The protein is 16.3% nitrogen, so 1 g of urea comes
+from 2.8660 g of protein. The general values of Livesey & Elia (1988,
+Table 6), 1.0103 L O2/g, 0.8436 L CO2/g and 2.9154 g of protein per g of
+urea (6.25 g per g of nitrogen), remain available with
+`oxidation_constants(protein = "livesey_elia")`.
 
 The thesis also describes how protein oxidation is measured (pp. 52-53).
 Complete calorimetry needs urea excretion in urine and sweat, but in
@@ -314,10 +334,50 @@ thesis excludes data before 40 min of exercise (p. 77). In oxidizr, use
 hyperventilation releases CO2 from the bicarbonate pool and the RQ at
 the mouth can exceed 1.0. Indirect calorimetry is then not valid (Frayn,
 1983; Ferrannini, 1988; Jeukendrup & Wallis, 2005; pp. 56-57). oxidizr
-sets negative oxidation rates to 0, so fat oxidation is 0 above an RER
-of 1.
+reports net rates and does not truncate them at 0. Above a nonprotein
+RER of 1, fat oxidation is negative: at rest, this estimates net
+lipogenesis; during exercise, it usually signals CO2 that does not come
+from oxidation (Frayn, 1983).
 [`validate_study()`](https://jotremblay.github.io/oxidizr/reference/validate_study.md)
 warns above an RER of 1.05 and reports an error above 1.10.
+
+## Choosing other constants
+
+The defaults are dioleoyl-palmitoyl-glycerol, Kleiber’s standard protein
+without sulfur, the molar volume of Livesey & Elia (1988) and the energy
+values of the Institute of Medicine (2005).
+[`oxidation_constants()`](https://jotremblay.github.io/oxidizr/reference/oxidation_constants.md)
+builds a set with other documented options for the lipid, the molar
+volume, the protein factors and the energy per gram, and prints the
+source of each choice. For example, the equations of Péronnet &
+Massicotte (1991), also used by Jeukendrup & Wallis (2005):
+
+``` r
+
+pm <- oxidation_constants(lipid = "fatty_acid", molar_volume = "real_gas")
+pm
+#> <oxidation_constants>
+#>   lipid         mean fatty acid C17.2702H32.7142O2
+#>                 Péronnet & Massicotte (1991), Table 1
+#>   molar volume  O2 22.3858, CO2 22.2966 L/mol (real gases)
+#>                 Péronnet & Massicotte (1991), Table 1
+#>   protein       Kleiber's standard protein without S, C100H159N26O32, N to urea
+#>                 Kleiber (1961), Table 4.2 and p. 85; formula of Elia & Livesey (1992), Table 1, without S
+#>   energy        3.72 / 9.44 / 4.70 kcal/g
+#>                 IOM (2005), Table 5-1 = Livesey & Elia (1988), Tables 2 and 6
+#>   CHO (g/min) = 4.5865 VCO2 - 3.2269 VO2
+#>   Fat (g/min) = 1.6951 VO2 - 1.7019 VCO2
+#>   Protein: 1.0430 L O2/g, 0.8669 L CO2/g, 2.8660 g per g urea
+#>   13C: k = 0.7426 L CO2 per g glucose
+```
+
+Give a set to `analyze_oxidation(constants = pm)`.
+[`compare_constants()`](https://jotremblay.github.io/oxidizr/reference/compare_constants.md)
+runs the analysis with several sets, and
+[`vignette("uncertainty")`](https://jotremblay.github.io/oxidizr/articles/uncertainty.md)
+shows how much each choice changes the results. See
+[`?oxidation_constants`](https://jotremblay.github.io/oxidizr/reference/oxidation_constants.md)
+for every option.
 
 ## References
 
@@ -348,6 +408,11 @@ Costill, D. L., Bennett, A., Branam, G., & Eddy, D. E. (1973). Glucose
 ingestion at rest and during prolonged exercise. *Journal of Applied
 Physiology*, 34(6), 764-769.
 
+Elia, M., & Livesey, G. (1992). Energy expenditure and fuel selection in
+biological systems: the theory and practice of calculations based on
+indirect calorimetry and tracer methods. *World Review of Nutrition and
+Dietetics*, 70, 68-131.
+
 Ferrannini, E. (1988). The theoretical bases of indirect calorimetry: a
 review. *Metabolism: Clinical and Experimental*, 37(3), 287-301.
 
@@ -376,6 +441,9 @@ expenditure across a wide range of exercise intensities: the equation
 matters. *Applied Physiology, Nutrition, and Metabolism*, 43(6),
 639-642.
 
+Kleiber, M. (1961). *The Fire of Life: An Introduction to Animal
+Energetics*. Wiley.
+
 Lemon, P. W., & Mullin, J. P. (1980). Effect of initial muscle glycogen
 levels on protein catabolism during exercise. *Journal of Applied
 Physiology: Respiratory, Environmental and Exercise Physiology*, 48(4),
@@ -396,15 +464,15 @@ McCue, M. D., & Welch, K. C., Jr. (2016). 13C-Breath testing in animals:
 theory, applications, and future directions. *Journal of Comparative
 Physiology B*, 186(3), 265-285.
 
-Mosora, F., Lefebvre, P., Pirnay, F., Lacroix, M., Luyckx, A., &
-Duchesne, J. (1976). Quantitative evaluation of the oxidation of an
-exogenous glucose load using naturally labeled 13C-glucose. *Metabolism:
-Clinical and Experimental*, 25(12), 1575-1582.
-
 Mosora, F., Lacroix, M., Luyckx, A., Pallikarakis, N., Pirnay, F.,
 Krzentowski, G., & Lefèbvre, P. (1981). Glucose oxidation in relation to
 the size of the oral glucose loading dose. *Metabolism: Clinical and
 Experimental*, 30(12), 1143-1149.
+
+Mosora, F., Lefebvre, P., Pirnay, F., Lacroix, M., Luyckx, A., &
+Duchesne, J. (1976). Quantitative evaluation of the oxidation of an
+exogenous glucose load using naturally labeled 13C-glucose. *Metabolism:
+Clinical and Experimental*, 25(12), 1575-1582.
 
 Pallikarakis, N., Jandrain, B., Pirnay, F., Mosora, F., Lacroix, M.,
 Luyckx, A. S., & Lefebvre, P. J. (1986). Remarkable metabolic

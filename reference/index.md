@@ -72,6 +72,22 @@ Functions for identifying steady-state periods
 - [`calc_steady_state_stats()`](https://jotremblay.github.io/oxidizr/reference/calc_steady_state_stats.md)
   : Calculate Steady-State Statistics
 
+## Constants and Uncertainty
+
+Choose the constants, propagate measurement uncertainty, and summarise
+with SD, SE or CI
+
+- [`oxidation_constants()`](https://jotremblay.github.io/oxidizr/reference/oxidation_constants.md)
+  : Choose the Constants of the Calculations
+- [`oxidation_uncertainty()`](https://jotremblay.github.io/oxidizr/reference/oxidation_uncertainty.md)
+  : Input Uncertainties to Propagate
+- [`uncertainty_budget()`](https://jotremblay.github.io/oxidizr/reference/uncertainty_budget.md)
+  : Rank the Sources of Uncertainty
+- [`compare_constants()`](https://jotremblay.github.io/oxidizr/reference/compare_constants.md)
+  : Compare Results Across Constant Sets
+- [`summarize_oxidation()`](https://jotremblay.github.io/oxidizr/reference/summarize_oxidation.md)
+  : Summarize Oxidation Results
+
 ## Oxidation Calculations
 
 Functions for calculating substrate oxidation rates

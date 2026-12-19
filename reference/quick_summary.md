@@ -1,6 +1,9 @@
 # Quick Summary of Oxidation Results
 
-Print a quick summary of key oxidation metrics.
+Print a quick summary of key oxidation metrics as mean +/- SD across
+subjects (each subject's rows are averaged first, see
+[`summarize_oxidation()`](https://jotremblay.github.io/oxidizr/reference/summarize_oxidation.md)).
+Without a subject column, rows are the unit.
 
 ## Usage
 
@@ -16,7 +19,7 @@ quick_summary(results, by = NULL)
 
 - by:
 
-  Optional grouping variable
+  Optional grouping variable (currently unused)
 
 ## Value
 

@@ -22,6 +22,8 @@
     <li><a class="dropdown-item" href="../articles/analysis-pipeline.html">Complete Analysis Pipeline</a></li>
     <li><a class="dropdown-item" href="../articles/data-quality.html">Data Validation &amp; Quality</a></li>
     <li><a class="dropdown-item" href="../articles/stoichiometry.html">Stoichiometry of Substrate Oxidation</a></li>
+    <li><a class="dropdown-item" href="../articles/uncertainty.html">Uncertainty in Substrate Oxidation</a></li>
+    <li><a class="dropdown-item" href="../articles/review-example.html">Worked Example with 13C-Glucose</a></li>
   </ul></li>
 <li class="active nav-item"><a class="nav-link" href="../news/index.html">Changelog</a></li>
       </ul><ul class="navbar-nav"><li class="nav-item"><form class="form-inline" role="search">
@@ -42,6 +44,52 @@
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="development version" id="oxidizr-development-version">oxidizr (development version)<a class="anchor" aria-label="anchor" href="#oxidizr-development-version"></a></h2>
 <div class="section level3">
+<h3 id="default-constants-and-net-rates-development-version">Default constants and net rates<a class="anchor" aria-label="anchor" href="#default-constants-and-net-rates-development-version"></a></h3>
+<ul><li>
+<strong>Results change.</strong> The default constants now follow the review of indirect calorimetry and 13C tracing that oxidizr accompanies:
+<ul><li>fat: dioleoyl-palmitoyl-glycerol C55H102O6 (Livesey &amp; Elia, 1988, Table 4; Elia &amp; Livesey, 1992, Table 1), RQ 0.7097. CHO = 4.6143 VCO2 - 3.2746 VO2 and fat = 1.7041 (VO2 - VCO2), against 4.6211, 3.2815 and 1.7137 with the TAG-type, which remains available (<code>lipid = "tag_type"</code>).</li>
+<li>protein: Kleiber’s (1961) standard protein without sulfur, C100H159N26O32, oxidized to urea: 1.0443 L O2/g, 0.8715 L CO2/g (RQ 0.835) and 2.8660 g protein per g urea, against 1.0103, 0.8436 and 2.9154 with the general values of Livesey &amp; Elia (1988), which remain available (<code>protein = "livesey_elia"</code>).</li>
+<li>The molar volume (22.414 L/mol) and energy values (IOM, 2005) are unchanged.</li>
+</ul></li>
+<li>New options <code>oxidation_constants(lipid = "tripalmitin")</code> (Kleiber, 1961, Table 5.6) and <code>protein = "kleiber"</code>.</li>
+<li>
+<strong>Results change.</strong> Oxidation rates are no longer set to 0 when negative. <code><a href="../reference/calc_substrate_oxidation.html">calc_substrate_oxidation()</a></code>, <code><a href="../reference/calc_cho_partition.html">calc_cho_partition()</a></code>, <code><a href="../reference/calc_exogenous_cho.html">calc_exogenous_cho()</a></code> and the targets helpers return net rates: a negative fat oxidation above a nonprotein RER of 1 estimates net lipogenesis, and truncation at 0 biased group means upward.</li>
+</ul></div>
+<div class="section level3">
+<h3 id="bug-fixes-development-version">Bug fixes<a class="anchor" aria-label="anchor" href="#bug-fixes-development-version"></a></h3>
+<ul><li>
+<strong>Results change.</strong> <code><a href="../reference/calc_sweat_loss.html">calc_sweat_loss()</a></code> and the sweat balance used by <code><a href="../reference/tar_oxidation_analysis.html">tar_oxidation_analysis()</a></code> read molar volume and molar mass from <code><a href="../reference/oxidation_constants.html">oxidation_constants()</a></code> (default 22.414 L/mol; O2 31.9988, CO2 44.0098 and H2O 18.01528 g/mol). They previously hard-coded 22.4 L/mol and 32, 44 and 18 g/mol, so a chosen molar volume never reached sweat loss or the protein estimate that depends on it.</li>
+<li>
+<code><a href="../reference/calc_exogenous_cho.html">calc_exogenous_cho()</a></code> and the targets helpers turned missing enrichment values into 0 (<code>pmax(x, 0, na.rm = TRUE)</code>); they now stay <code>NA</code>.</li>
+</ul></div>
+<div class="section level3">
+<h3 id="constants-uncertainty-and-summaries-development-version">Constants, uncertainty and summaries<a class="anchor" aria-label="anchor" href="#constants-uncertainty-and-summaries-development-version"></a></h3>
+<ul><li>
+<code><a href="../reference/oxidation_constants.html">oxidation_constants()</a></code> builds the constant set from documented options for the lipid (TAG-type, dioleoyl-palmitoyl-glycerol, palmitoyl-stearoyl-oleoyl- glycerol, mean fatty acid), the molar volume (22.414, 22.4, real gases), the protein factors and the energy per gram. Each option names its source. <code>analyze_oxidation(constants = )</code> passes the set to every step.</li>
+<li>
+<code><a href="../reference/analyze_oxidation.html">analyze_oxidation()</a></code> propagates measurement uncertainty (<code><a href="../reference/oxidation_uncertainty.html">oxidation_uncertainty()</a></code>): first order (GUM) by default, Monte Carlo as an option. Results gain <code>&lt;var&gt;_u</code> and its systematic part <code>&lt;var&gt;_u_sys</code>, and the new <code>uncertainty</code> slot holds each contribution. By default only what the data show is propagated: replicate SDs with the VO2-VCO2 replicate correlation (<code>aggregate = TRUE</code>), and the control-group SD of Rref (random only for subjects who did the control trial; random plus a systematic group-mean part for subjects who did not).</li>
+<li>
+<code><a href="../reference/uncertainty_budget.html">uncertainty_budget()</a></code> ranks the sources of uncertainty of one variable; <code><a href="../reference/compare_constants.html">compare_constants()</a></code> shows the results under other constant sets.</li>
+<li>
+<code>calc_rref(by_subject = TRUE)</code> and <code>analyze_oxidation(rref_by_subject = TRUE)</code> take Rref from each subject’s own control trial (crossover studies). A subject with no own control value gets an NA exogenous CHO, with a warning.</li>
+<li>
+<code><a href="../reference/calc_rref.html">calc_rref()</a></code>’s <code>n</code> now counts non-missing values.</li>
+<li>
+<code><a href="https://rdrr.io/r/base/summary.html" class="external-link">summary()</a></code> of OxidationResults uses the subject as the unit, and includes <code>protein_ox</code>.</li>
+<li>The report template states the constants that the analysis used.</li>
+<li>
+<code><a href="../reference/aggregate_calorimetry.html">aggregate_calorimetry()</a></code> keeps the SD and number of replicates.</li>
+<li>
+<code><a href="../reference/summarize_oxidation.html">summarize_oxidation()</a></code> gives mean, SD, SE and t-based CI with the subject as the unit. <code><a href="../reference/summarize_energy.html">summarize_energy()</a></code>, <code><a href="../reference/tbl_oxidation_summary.html">tbl_oxidation_summary()</a></code>, <code><a href="../reference/tbl_energy_contribution.html">tbl_energy_contribution()</a></code>, the time-course plots and <code><a href="../reference/quick_summary.html">quick_summary()</a></code> use it; the tables and plots take <code>error = "sd"</code>, <code>"se"</code> or <code>"ci"</code> and <code>level</code>. <strong>Results change:</strong> the tables and <code><a href="../reference/quick_summary.html">quick_summary()</a></code> used to pool every subject x time row, so their n and SD were per row.</li>
+<li>New vignette, <code><a href="../articles/uncertainty.html">vignette("uncertainty")</a></code>.</li>
+</ul></div>
+<div class="section level3">
+<h3 id="bug-fixes-crossover-designs-development-version">Bug fixes (crossover designs)<a class="anchor" aria-label="anchor" href="#bug-fixes-crossover-designs-development-version"></a></h3>
+<ul><li>
+<code><a href="../reference/calc_exogenous_cho.html">calc_exogenous_cho()</a></code>, <code><a href="../reference/calc_plasma_cho.html">calc_plasma_cho()</a></code> and <code><a href="../reference/calc_cho_partition.html">calc_cho_partition()</a></code> join the isotope data by subject, time and protocol. Before, with one subject in several protocols, rows were duplicated across protocols.</li>
+<li>The 13C steps now stop with a clear message when the calorimetry data have several rows for one subject, protocol and time (use <code>aggregate = TRUE</code>).</li>
+</ul></div>
+<div class="section level3">
 <h3 id="changes-to-results-development-version">Changes to results<a class="anchor" aria-label="anchor" href="#changes-to-results-development-version"></a></h3>
 <ul><li>
 <code>stoich_coefficients</code> is now computed from balanced reactions when the package is built, following Telmosse (2022): glucose and the TAG-type C53.4H99.2O6 at 22.414 L/mol (Livesey &amp; Elia, 1988). CHO = 4.6211 VCO2 - 3.2815 VO2 and fat = 1.7137 (VO2 - VCO2), against 4.618, 3.279 and 1.712 before. Fat oxidation increases by 0.1%. CHO oxidation changes by less than 0.1% above an RER of 0.75; the relative change is larger when CHO oxidation is close to zero (-0.5% at RER 0.72).</li>
@@ -53,7 +101,7 @@
 <code><a href="../reference/tar_oxidation_analysis.html">tar_oxidation_analysis()</a></code> uses the same mass balance as <code><a href="../reference/calc_sweat_loss.html">calc_sweat_loss()</a></code> and the urea factor 2.9154 (was 2.9). Its new <code>baseline_water_ml</code> argument keeps the 2000 mL of the study protocol.</li>
 </ul></div>
 <div class="section level3">
-<h3 id="bug-fixes-development-version">Bug fixes<a class="anchor" aria-label="anchor" href="#bug-fixes-development-version"></a></h3>
+<h3 id="bug-fixes-development-version-1">Bug fixes<a class="anchor" aria-label="anchor" href="#bug-fixes-development-version-1"></a></h3>
 <ul><li>
 <code><a href="../reference/calc_substrate_oxidation.html">calc_substrate_oxidation()</a></code> joins protein oxidation by subject and protocol. Before, with one protein value per subject and protocol, each calorimetry row was duplicated and received the values of every protocol. It now stops if a key matches more than one protein row.</li>
 <li>

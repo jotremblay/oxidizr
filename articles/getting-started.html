@@ -36,6 +36,8 @@
     <li><a class="dropdown-item" href="../articles/analysis-pipeline.html">Complete Analysis Pipeline</a></li>
     <li><a class="dropdown-item" href="../articles/data-quality.html">Data Validation &amp; Quality</a></li>
     <li><a class="dropdown-item" href="../articles/stoichiometry.html">Stoichiometry of Substrate Oxidation</a></li>
+    <li><a class="dropdown-item" href="../articles/uncertainty.html">Uncertainty in Substrate Oxidation</a></li>
+    <li><a class="dropdown-item" href="../articles/review-example.html">Worked Example with 13C-Glucose</a></li>
   </ul>
 </li>
 <li class="nav-item"><a class="nav-link" href="../news/index.html">Changelog</a></li>
@@ -157,12 +159,12 @@ CHO and fat oxidation:</p>
 <span><span class="co">#&gt; <span style="color: #949494;"># A tibble: 6 × 10</span></span></span>
 <span><span class="co">#&gt;      id  time protocol cho_total fat_total protein_ox   rer rer_np vo2_lmin</span></span>
 <span><span class="co">#&gt;   <span style="color: #949494; font-style: italic;">&lt;int&gt;</span> <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>        <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>     <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>      <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>  <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>    <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span></span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">1</span>     1    30 Control       3.78    0               0 1.08   1.08      2.22</span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">2</span>     1    60 Control       2.59    0.306           0 0.930  0.930     2.55</span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">3</span>     1    90 Control       2.82    0               0 1.01   1.01      2.01</span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">4</span>     1   120 Control       3.11    0.088<span style="text-decoration: underline;">0</span>          0 0.979  0.979     2.50</span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">5</span>     2    30 Control       3.76    0               0 1.02   1.02      2.62</span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">6</span>     2    60 Control       1.58    0.770           0 0.835  0.835     2.73</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">1</span>     1    30 Control       3.78   -<span style="color: #BB0000;">0.296</span>           0 1.08   1.08      2.22</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">2</span>     1    60 Control       2.59    0.304           0 0.930  0.930     2.55</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">3</span>     1    90 Control       2.82   -<span style="color: #BB0000;">0.045</span><span style="color: #BB0000; text-decoration: underline;">2</span>          0 1.01   1.01      2.01</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">4</span>     1   120 Control       3.11    0.087<span style="text-decoration: underline;">5</span>          0 0.979  0.979     2.50</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">5</span>     2    30 Control       3.76   -<span style="color: #BB0000;">0.091</span><span style="color: #BB0000; text-decoration: underline;">0</span>          0 1.02   1.02      2.62</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">6</span>     2    60 Control       1.58    0.765           0 0.835  0.835     2.73</span></span>
 <span><span class="co">#&gt; <span style="color: #949494;"># ℹ 1 more variable: vco2_lmin &lt;dbl&gt;</span></span></span></code></pre></div>
 </div>
 <div class="section level3">
@@ -180,12 +182,12 @@ CHO and fat oxidation:</p>
 <span><span class="co">#&gt; <span style="color: #949494;"># A tibble: 6 × 5</span></span></span>
 <span><span class="co">#&gt;      id  time pct_cho_total pct_fat e_total</span></span>
 <span><span class="co">#&gt;   <span style="color: #949494; font-style: italic;">&lt;int&gt;</span> <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>         <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>   <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>   <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span></span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">1</span>     1    30         100      0       14.0</span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">2</span>     1    60          77.0   23.0     12.5</span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">3</span>     1    90         100      0       10.5</span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">4</span>     1   120          93.3    6.70    12.4</span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">5</span>     2    30         100      0       14.0</span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">6</span>     2    60          44.7   55.3     13.1</span></span></code></pre></div>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">1</span>     1    30         125.   -<span style="color: #BB0000;">24.8</span>     11.3</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">2</span>     1    60          77.1   22.9     12.5</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">3</span>     1    90         104.    -<span style="color: #BB0000;">4.25</span>    10.1</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">4</span>     1   120          93.3    6.66    12.4</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">5</span>     2    30         107.    -<span style="color: #BB0000;">6.54</span>    13.1</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">6</span>     2    60          44.9   55.1     13.1</span></span></code></pre></div>
 </div>
 <div class="section level3">
 <h3 id="visualize-results">6. Visualize Results<a class="anchor" aria-label="anchor" href="#visualize-results"></a>
@@ -684,19 +686,22 @@ CHO and fat oxidation:</p>
 <tbody class="gt_table_body">
 <tr>
 <td headers="protocol" class="gt_row gt_left">Control</td>
-<td headers="n" class="gt_row gt_right">10</td>
-<td headers="cho_total_mean" class="gt_row gt_right">2.60 ± 0.86</td>
-<td headers="fat_total_mean" class="gt_row gt_right">0.28 ± 0.31</td>
+<td headers="n" class="gt_row gt_right">3</td>
+<td headers="cho_total_mean" class="gt_row gt_right">2.42 ± 0.81</td>
+<td headers="fat_total_mean" class="gt_row gt_right">0.30 ± 0.32</td>
 <td headers="protein_ox_mean" class="gt_row gt_right">0.00 ± 0.00</td>
 </tr>
 <tr>
 <td headers="protocol" class="gt_row gt_left">Treatment</td>
-<td headers="n" class="gt_row gt_right">10</td>
-<td headers="cho_total_mean" class="gt_row gt_right">2.68 ± 1.29</td>
-<td headers="fat_total_mean" class="gt_row gt_right">0.38 ± 0.37</td>
+<td headers="n" class="gt_row gt_right">3</td>
+<td headers="cho_total_mean" class="gt_row gt_right">2.72 ± 0.41</td>
+<td headers="fat_total_mean" class="gt_row gt_right">0.22 ± 0.15</td>
 <td headers="protein_ox_mean" class="gt_row gt_right">0.00 ± 0.00</td>
 </tr>
 </tbody>
+<tfoot><tr class="gt_sourcenotes">
+<td class="gt_sourcenote" colspan="5">Mean ± SD; n = number of subjects.</td>
+    </tr></tfoot>
 </table>
 </div>
 </div>
@@ -738,14 +743,16 @@ carbohydrate oxidation:</p>
 <h3 id="stoichiometric-equations">Stoichiometric Equations<a class="anchor" aria-label="anchor" href="#stoichiometric-equations"></a>
 </h3>
 <p>The coefficients come from the balanced oxidation reactions of
-glucose and of a representative triacylglycerol (TAG-type C53.4H99.2O6),
-following Telmosse (2022), with a molar volume of 22.414 L/mol (Livesey
-&amp; Elia, 1988). See <code><a href="../articles/stoichiometry.html">vignette("stoichiometry")</a></code> for the
-derivation and the reasons for each choice.</p>
+glucose and of dioleoyl-palmitoyl-glycerol (C55H102O6), the reference
+fat of Livesey &amp; Elia (1988), with a molar volume of 22.414 L/mol.
+Protein is Kleiber’s standard protein without sulfur, oxidized to urea
+(1.0443 L O2 and 0.8715 L CO2 per g). The rates are net rates and are
+not truncated at zero. See <code><a href="../articles/stoichiometry.html">vignette("stoichiometry")</a></code> for
+the derivation and the reasons for each choice.</p>
 <p><strong>Carbohydrate oxidation:</strong>
-<math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>C</mi><mi>H</mi><mi>O</mi><mspace width="0.222em"></mspace><mo stretchy="false" form="prefix">(</mo><mi>g</mi><mi>/</mi><mi>m</mi><mi>i</mi><mi>n</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mn>4.6211</mn><mo>×</mo><mi>V</mi><mi>C</mi><msub><mi>O</mi><mn>2</mn></msub><mo>−</mo><mn>3.2815</mn><mo>×</mo><mi>V</mi><msub><mi>O</mi><mn>2</mn></msub></mrow><annotation encoding="application/x-tex">CHO\ (g/min) = 4.6211 \times VCO_2 - 3.2815 \times VO_2</annotation></semantics></math></p>
+<math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>C</mi><mi>H</mi><mi>O</mi><mspace width="0.222em"></mspace><mo stretchy="false" form="prefix">(</mo><mi>g</mi><mi>/</mi><mi>m</mi><mi>i</mi><mi>n</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mn>4.6143</mn><mo>×</mo><mi>V</mi><mi>C</mi><msub><mi>O</mi><mn>2</mn></msub><mo>−</mo><mn>3.2746</mn><mo>×</mo><mi>V</mi><msub><mi>O</mi><mn>2</mn></msub></mrow><annotation encoding="application/x-tex">CHO\ (g/min) = 4.6143 \times VCO_2 - 3.2746 \times VO_2</annotation></semantics></math></p>
 <p><strong>Fat oxidation:</strong>
-<math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>F</mi><mi>a</mi><mi>t</mi><mspace width="0.222em"></mspace><mo stretchy="false" form="prefix">(</mo><mi>g</mi><mi>/</mi><mi>m</mi><mi>i</mi><mi>n</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mn>1.7137</mn><mo>×</mo><mi>V</mi><msub><mi>O</mi><mn>2</mn></msub><mo>−</mo><mn>1.7137</mn><mo>×</mo><mi>V</mi><mi>C</mi><msub><mi>O</mi><mn>2</mn></msub></mrow><annotation encoding="application/x-tex">Fat\ (g/min) = 1.7137 \times VO_2 - 1.7137 \times VCO_2</annotation></semantics></math></p>
+<math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>F</mi><mi>a</mi><mi>t</mi><mspace width="0.222em"></mspace><mo stretchy="false" form="prefix">(</mo><mi>g</mi><mi>/</mi><mi>m</mi><mi>i</mi><mi>n</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mn>1.7041</mn><mo>×</mo><mi>V</mi><msub><mi>O</mi><mn>2</mn></msub><mo>−</mo><mn>1.7041</mn><mo>×</mo><mi>V</mi><mi>C</mi><msub><mi>O</mi><mn>2</mn></msub></mrow><annotation encoding="application/x-tex">Fat\ (g/min) = 1.7041 \times VO_2 - 1.7041 \times VCO_2</annotation></semantics></math></p>
 </div>
 <div class="section level3">
 <h3 id="exogenous-cho-from-isotopes">Exogenous CHO from Isotopes<a class="anchor" aria-label="anchor" href="#exogenous-cho-from-isotopes"></a>

@@ -21,14 +21,13 @@ calc_protein_gas_exchange(
 - vo2_factor:
 
   L O2 used per g protein (default: `stoich_coefficients$protein_vo2`,
-  1.0103 L/g: 19.68 kJ/g divided by 19.48 kJ/L O2, Livesey & Elia, 1988,
-  Table 6)
+  1.0443 L/g for Kleiber's standard protein without sulfur oxidized to
+  urea)
 
 - vco2_factor:
 
   L CO2 produced per g protein (default:
-  `stoich_coefficients$protein_vco2`, 0.8436 L/g: vo2_factor times RQ
-  0.835)
+  `stoich_coefficients$protein_vco2`, 0.8715 L/g, RQ 0.835)
 
 ## Value
 

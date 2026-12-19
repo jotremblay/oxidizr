@@ -36,6 +36,8 @@
     <li><a class="dropdown-item" href="../articles/analysis-pipeline.html">Complete Analysis Pipeline</a></li>
     <li><a class="dropdown-item" href="../articles/data-quality.html">Data Validation &amp; Quality</a></li>
     <li><a class="dropdown-item" href="../articles/stoichiometry.html">Stoichiometry of Substrate Oxidation</a></li>
+    <li><a class="dropdown-item" href="../articles/uncertainty.html">Uncertainty in Substrate Oxidation</a></li>
+    <li><a class="dropdown-item" href="../articles/review-example.html">Worked Example with 13C-Glucose</a></li>
   </ul>
 </li>
 <li class="nav-item"><a class="nav-link" href="../news/index.html">Changelog</a></li>
@@ -991,13 +993,20 @@ exercise:</p>
 <span><span class="va">calo_agg</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/aggregate_calorimetry.html">aggregate_calorimetry</a></span><span class="op">(</span><span class="va">calo</span><span class="op">)</span></span>
 <span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="va">calo_agg</span><span class="op">@</span><span class="va">data</span><span class="op">)</span></span>
-<span><span class="co">#&gt;   id time  protocol      vo2     vco2</span></span>
-<span><span class="co">#&gt; 1  1   30   Control 2.705644 2.324720</span></span>
-<span><span class="co">#&gt; 2  1   30 Treatment 2.560640 2.135806</span></span>
-<span><span class="co">#&gt; 3  1   60   Control 2.415295 2.256673</span></span>
-<span><span class="co">#&gt; 4  1   60 Treatment 2.484081 2.351938</span></span>
-<span><span class="co">#&gt; 5  1   90   Control 2.554469 2.390980</span></span>
-<span><span class="co">#&gt; 6  1   90 Treatment 2.726728 2.202633</span></span></code></pre></div>
+<span><span class="co">#&gt;   id time  protocol gas_cor      vo2 vo2_sd vo2_n     vco2 vco2_sd vco2_n</span></span>
+<span><span class="co">#&gt; 1  1   30   Control       0 2.705644     NA     1 2.324720      NA      1</span></span>
+<span><span class="co">#&gt; 2  1   30 Treatment       0 2.560640     NA     1 2.135806      NA      1</span></span>
+<span><span class="co">#&gt; 3  1   60   Control       0 2.415295     NA     1 2.256673      NA      1</span></span>
+<span><span class="co">#&gt; 4  1   60 Treatment       0 2.484081     NA     1 2.351938      NA      1</span></span>
+<span><span class="co">#&gt; 5  1   90   Control       0 2.554469     NA     1 2.390980      NA      1</span></span>
+<span><span class="co">#&gt; 6  1   90 Treatment       0 2.726728     NA     1 2.202633      NA      1</span></span>
+<span><span class="co">#&gt;   n_replicates</span></span>
+<span><span class="co">#&gt; 1            1</span></span>
+<span><span class="co">#&gt; 2            1</span></span>
+<span><span class="co">#&gt; 3            1</span></span>
+<span><span class="co">#&gt; 4            1</span></span>
+<span><span class="co">#&gt; 5            1</span></span>
+<span><span class="co">#&gt; 6            1</span></span></code></pre></div>
 <hr>
 </div>
 </div>
@@ -1020,16 +1029,16 @@ equations:</p>
 <span><span class="co">#&gt; <span style="color: #949494;"># A tibble: 10 × 5</span></span></span>
 <span><span class="co">#&gt;       id  time cho_total fat_total   rer</span></span>
 <span><span class="co">#&gt;    <span style="color: #949494; font-style: italic;">&lt;int&gt;</span> <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>     <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>     <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span></span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;"> 1</span>     1    30      1.86    0.653  0.859</span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;"> 2</span>     1    60      2.50    0.272  0.934</span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;"> 3</span>     1    90      2.67    0.280  0.936</span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;"> 4</span>     1   120      1.71    0.655  0.853</span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;"> 5</span>     1    30      1.47    0.728  0.834</span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;"> 6</span>     1    60      2.72    0.226  0.947</span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;"> 7</span>     1    90      1.23    0.898  0.808</span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;"> 8</span>     1   120      3.27    0.021<span style="text-decoration: underline;">4</span> 0.995</span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;"> 9</span>     2    30      1.19    0.950  0.802</span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">10</span>     2    60      2.82    0.192  0.955</span></span></code></pre></div>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;"> 1</span>     1    30      1.87    0.649  0.859</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;"> 2</span>     1    60      2.50    0.270  0.934</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;"> 3</span>     1    90      2.67    0.279  0.936</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;"> 4</span>     1   120      1.71    0.651  0.853</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;"> 5</span>     1    30      1.47    0.724  0.834</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;"> 6</span>     1    60      2.72    0.225  0.947</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;"> 7</span>     1    90      1.23    0.893  0.808</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;"> 8</span>     1   120      3.27    0.021<span style="text-decoration: underline;">3</span> 0.995</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;"> 9</span>     2    30      1.20    0.945  0.802</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">10</span>     2    60      2.82    0.191  0.955</span></span></code></pre></div>
 </div>
 <div class="section level3">
 <h3 id="energy-contributions">Energy Contributions<a class="anchor" aria-label="anchor" href="#energy-contributions"></a>
@@ -1048,12 +1057,12 @@ equations:</p>
 <span><span class="co">#&gt; <span style="color: #949494;"># A tibble: 6 × 5</span></span></span>
 <span><span class="co">#&gt;      id  time e_total pct_cho_total pct_fat</span></span>
 <span><span class="co">#&gt;   <span style="color: #949494; font-style: italic;">&lt;int&gt;</span> <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>   <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>         <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>   <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span></span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">1</span>     1    30    13.1          52.9    47.1</span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">2</span>     1    60    11.9          78.4    21.6</span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">3</span>     1    90    12.6          78.9    21.1</span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">4</span>     1   120    12.5          50.7    49.3</span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">5</span>     1    30    12.3          44.3    55.7</span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">6</span>     1    60    12.2          82.5    17.5</span></span></code></pre></div>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">1</span>     1    30    13.1          53.1    46.9</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">2</span>     1    60    11.9          78.5    21.5</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">3</span>     1    90    12.6          79.0    21.0</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">4</span>     1   120    12.5          50.9    49.1</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">5</span>     1    30    12.3          44.4    55.6</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">6</span>     1    60    12.2          82.6    17.4</span></span></code></pre></div>
 </div>
 <div class="section level3">
 <h3 id="complete-analysis-with-analyze_oxidation">Complete Analysis with analyze_oxidation()<a class="anchor" aria-label="anchor" href="#complete-analysis-with-analyze_oxidation"></a>
@@ -1083,12 +1092,12 @@ workflow:</p>
 <span><span class="co">#&gt; <span style="color: #949494;"># A tibble: 6 × 10</span></span></span>
 <span><span class="co">#&gt;      id  time protocol  cho_total fat_total protein_ox   rer rer_np vo2_lmin</span></span>
 <span><span class="co">#&gt;   <span style="color: #949494; font-style: italic;">&lt;int&gt;</span> <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>         <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>     <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>      <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>  <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>    <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span></span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">1</span>     1    30 Control        1.86     0.653          0 0.859  0.859     2.71</span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">2</span>     1    60 Control        2.50     0.272          0 0.934  0.934     2.42</span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">3</span>     1    90 Control        2.67     0.280          0 0.936  0.936     2.55</span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">4</span>     1   120 Control        1.71     0.655          0 0.853  0.853     2.59</span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">5</span>     1    30 Treatment      1.47     0.728          0 0.834  0.834     2.56</span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">6</span>     1    60 Treatment      2.72     0.226          0 0.947  0.947     2.48</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">1</span>     1    30 Control        1.87     0.649          0 0.859  0.859     2.71</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">2</span>     1    60 Control        2.50     0.270          0 0.934  0.934     2.42</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">3</span>     1    90 Control        2.67     0.279          0 0.936  0.936     2.55</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">4</span>     1   120 Control        1.71     0.651          0 0.853  0.853     2.59</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">5</span>     1    30 Treatment      1.47     0.724          0 0.834  0.834     2.56</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">6</span>     1    60 Treatment      2.72     0.225          0 0.947  0.947     2.48</span></span>
 <span><span class="co">#&gt; <span style="color: #949494;"># ℹ 1 more variable: vco2_lmin &lt;dbl&gt;</span></span></span>
 <span></span>
 <span><span class="co"># Get energy contributions</span></span>
@@ -1097,23 +1106,27 @@ workflow:</p>
 <span><span class="co">#&gt; <span style="color: #949494;"># A tibble: 6 × 17</span></span></span>
 <span><span class="co">#&gt;      id  time protocol  cho_total fat_total protein_ox   rer rer_np vo2_lmin</span></span>
 <span><span class="co">#&gt;   <span style="color: #949494; font-style: italic;">&lt;int&gt;</span> <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>         <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>     <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>      <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>  <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>    <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span></span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">1</span>     1    30 Control        1.86     0.653          0 0.859  0.859     2.71</span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">2</span>     1    60 Control        2.50     0.272          0 0.934  0.934     2.42</span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">3</span>     1    90 Control        2.67     0.280          0 0.936  0.936     2.55</span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">4</span>     1   120 Control        1.71     0.655          0 0.853  0.853     2.59</span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">5</span>     1    30 Treatment      1.47     0.728          0 0.834  0.834     2.56</span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">6</span>     1    60 Treatment      2.72     0.226          0 0.947  0.947     2.48</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">1</span>     1    30 Control        1.87     0.649          0 0.859  0.859     2.71</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">2</span>     1    60 Control        2.50     0.270          0 0.934  0.934     2.42</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">3</span>     1    90 Control        2.67     0.279          0 0.936  0.936     2.55</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">4</span>     1   120 Control        1.71     0.651          0 0.853  0.853     2.59</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">5</span>     1    30 Treatment      1.47     0.724          0 0.834  0.834     2.56</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">6</span>     1    60 Treatment      2.72     0.225          0 0.947  0.947     2.48</span></span>
 <span><span class="co">#&gt; <span style="color: #949494;"># ℹ 8 more variables: vco2_lmin &lt;dbl&gt;, e_cho_total &lt;dbl&gt;, e_fat &lt;dbl&gt;,</span></span></span>
 <span><span class="co">#&gt; <span style="color: #949494;">#   e_protein &lt;dbl&gt;, e_total &lt;dbl&gt;, pct_cho_total &lt;dbl&gt;, pct_fat &lt;dbl&gt;,</span></span></span>
 <span><span class="co">#&gt; <span style="color: #949494;">#   pct_protein &lt;dbl&gt;</span></span></span>
 <span></span>
 <span><span class="co"># Summary statistics</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/summary.html" class="external-link">summary</a></span><span class="op">(</span><span class="va">results</span>, by <span class="op">=</span> <span class="st">"protocol"</span><span class="op">)</span></span>
-<span><span class="co">#&gt; <span style="color: #949494;"># A tibble: 2 × 6</span></span></span>
-<span><span class="co">#&gt;   protocol  cho_total_mean cho_total_sd fat_total_mean fat_total_sd     n</span></span>
-<span><span class="co">#&gt;   <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>              <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>        <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>          <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>        <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;int&gt;</span></span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">1</span> Control             2.36        0.867          0.421        0.340    20</span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">2</span> Treatment           2.62        0.713          0.288        0.279    20</span></span></code></pre></div>
+<span><span class="co">#&gt; <span style="color: #949494;"># A tibble: 2 × 17</span></span></span>
+<span><span class="co">#&gt;   protocol      n cho_total_mean cho_total_sd cho_total_se cho_total_ci_low</span></span>
+<span><span class="co">#&gt;   <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>     <span style="color: #949494; font-style: italic;">&lt;int&gt;</span>          <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>        <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>        <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>            <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span></span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">1</span> Control       5           2.36        0.423        0.189             1.84</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">2</span> Treatment     5           2.62        0.326        0.146             2.21</span></span>
+<span><span class="co">#&gt; <span style="color: #949494;"># ℹ 11 more variables: cho_total_ci_high &lt;dbl&gt;, fat_total_mean &lt;dbl&gt;,</span></span></span>
+<span><span class="co">#&gt; <span style="color: #949494;">#   fat_total_sd &lt;dbl&gt;, fat_total_se &lt;dbl&gt;, fat_total_ci_low &lt;dbl&gt;,</span></span></span>
+<span><span class="co">#&gt; <span style="color: #949494;">#   fat_total_ci_high &lt;dbl&gt;, protein_ox_mean &lt;dbl&gt;, protein_ox_sd &lt;dbl&gt;,</span></span></span>
+<span><span class="co">#&gt; <span style="color: #949494;">#   protein_ox_se &lt;dbl&gt;, protein_ox_ci_low &lt;dbl&gt;, protein_ox_ci_high &lt;dbl&gt;</span></span></span></code></pre></div>
 <hr>
 </div>
 </div>
@@ -1612,19 +1625,22 @@ workflow:</p>
 <tbody class="gt_table_body">
 <tr>
 <td headers="protocol" class="gt_row gt_left">Control</td>
-<td headers="n" class="gt_row gt_right">20</td>
-<td headers="cho_total_mean" class="gt_row gt_right">2.36 ± 0.87</td>
-<td headers="fat_total_mean" class="gt_row gt_right">0.42 ± 0.34</td>
+<td headers="n" class="gt_row gt_right">5</td>
+<td headers="cho_total_mean" class="gt_row gt_right">2.36 ± 0.42</td>
+<td headers="fat_total_mean" class="gt_row gt_right">0.37 ± 0.22</td>
 <td headers="protein_ox_mean" class="gt_row gt_right">0.00 ± 0.00</td>
 </tr>
 <tr>
 <td headers="protocol" class="gt_row gt_left">Treatment</td>
-<td headers="n" class="gt_row gt_right">20</td>
-<td headers="cho_total_mean" class="gt_row gt_right">2.62 ± 0.71</td>
-<td headers="fat_total_mean" class="gt_row gt_right">0.29 ± 0.28</td>
+<td headers="n" class="gt_row gt_right">5</td>
+<td headers="cho_total_mean" class="gt_row gt_right">2.62 ± 0.33</td>
+<td headers="fat_total_mean" class="gt_row gt_right">0.26 ± 0.16</td>
 <td headers="protein_ox_mean" class="gt_row gt_right">0.00 ± 0.00</td>
 </tr>
 </tbody>
+<tfoot><tr class="gt_sourcenotes">
+<td class="gt_sourcenote" colspan="5">Mean ± SD; n = number of subjects.</td>
+    </tr></tfoot>
 </table>
 </div>
 </div>
@@ -2097,27 +2113,30 @@ workflow:</p>
 <tbody class="gt_table_body">
 <tr>
 <td headers="protocol" class="gt_row gt_left">Control</td>
-<td headers="n" class="gt_row gt_right">20</td>
-<td headers="e_cho_total_mean" class="gt_row gt_right">8.8 ± 3.2</td>
-<td headers="e_fat_mean" class="gt_row gt_right">4.0 ± 3.2</td>
+<td headers="n" class="gt_row gt_right">5</td>
+<td headers="e_cho_total_mean" class="gt_row gt_right">8.8 ± 1.6</td>
+<td headers="e_fat_mean" class="gt_row gt_right">3.5 ± 2.1</td>
 <td headers="e_protein_mean" class="gt_row gt_right">0.0 ± 0.0</td>
-<td headers="e_total_mean" class="gt_row gt_right">12.8 ± 0.9</td>
-<td headers="pct_cho_total_mean" class="gt_row gt_right">68.9 ± 24.0</td>
-<td headers="pct_fat_mean" class="gt_row gt_right">31.1 ± 24.0</td>
+<td headers="e_total_mean" class="gt_row gt_right">12.3 ± 0.5</td>
+<td headers="pct_cho_total_mean" class="gt_row gt_right">73.0 ± 15.6</td>
+<td headers="pct_fat_mean" class="gt_row gt_right">27.0 ± 15.6</td>
 <td headers="pct_protein_mean" class="gt_row gt_right">0.0 ± 0.0</td>
 </tr>
 <tr>
 <td headers="protocol" class="gt_row gt_left">Treatment</td>
-<td headers="n" class="gt_row gt_right">20</td>
-<td headers="e_cho_total_mean" class="gt_row gt_right">9.7 ± 2.7</td>
-<td headers="e_fat_mean" class="gt_row gt_right">2.7 ± 2.6</td>
+<td headers="n" class="gt_row gt_right">5</td>
+<td headers="e_cho_total_mean" class="gt_row gt_right">9.7 ± 1.2</td>
+<td headers="e_fat_mean" class="gt_row gt_right">2.4 ± 1.5</td>
 <td headers="e_protein_mean" class="gt_row gt_right">0.0 ± 0.0</td>
-<td headers="e_total_mean" class="gt_row gt_right">12.5 ± 0.7</td>
-<td headers="pct_cho_total_mean" class="gt_row gt_right">78.3 ± 20.8</td>
-<td headers="pct_fat_mean" class="gt_row gt_right">21.7 ± 20.8</td>
+<td headers="e_total_mean" class="gt_row gt_right">12.2 ± 0.3</td>
+<td headers="pct_cho_total_mean" class="gt_row gt_right">80.8 ± 11.7</td>
+<td headers="pct_fat_mean" class="gt_row gt_right">19.2 ± 11.7</td>
 <td headers="pct_protein_mean" class="gt_row gt_right">0.0 ± 0.0</td>
 </tr>
 </tbody>
+<tfoot><tr class="gt_sourcenotes">
+<td class="gt_sourcenote" colspan="9">Mean ± SD; n = number of subjects.</td>
+    </tr></tfoot>
 </table>
 </div>
 </div>

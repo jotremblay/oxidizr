@@ -27,3 +27,13 @@ aggregate_calorimetry(calo, by = NULL, fun = mean)
 ## Value
 
 A CalorimetryData object with aggregated data
+
+## Details
+
+The result also holds, for each group, the SD and the number of
+non-missing replicates of each gas (`<vo2_col>_sd`, `<vo2_col>_n`, and
+the same for VCO2), the correlation of the VO2 and VCO2 replicates
+(`gas_cor`) and the number of rows (`n_replicates`).
+[`oxidation_uncertainty()`](https://jotremblay.github.io/oxidizr/reference/oxidation_uncertainty.md)
+uses them for the uncertainty of each mean (SD / sqrt(n), with the
+correlation).

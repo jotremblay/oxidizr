@@ -38,6 +38,8 @@
     <li><a class="dropdown-item" href="articles/analysis-pipeline.html">Complete Analysis Pipeline</a></li>
     <li><a class="dropdown-item" href="articles/data-quality.html">Data Validation &amp; Quality</a></li>
     <li><a class="dropdown-item" href="articles/stoichiometry.html">Stoichiometry of Substrate Oxidation</a></li>
+    <li><a class="dropdown-item" href="articles/uncertainty.html">Uncertainty in Substrate Oxidation</a></li>
+    <li><a class="dropdown-item" href="articles/review-example.html">Worked Example with 13C-Glucose</a></li>
   </ul>
 </li>
 <li class="nav-item"><a class="nav-link" href="news/index.html">Changelog</a></li>
@@ -82,7 +84,7 @@
 </h2>
 <div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># Install from GitHub (once published)</span></span>
-<span><span class="co"># remotes::install_github("jtremblay/oxidizr")</span></span>
+<span><span class="co"># remotes::install_github("jotremblay/oxidizr")</span></span>
 <span></span>
 <span><span class="co"># Or install locally</span></span>
 <span><span class="fu">devtools</span><span class="fu">::</span><span class="fu">install</span><span class="op">(</span><span class="st">"path/to/oxidizr"</span><span class="op">)</span></span></code></pre></div>
@@ -193,15 +195,21 @@
 <div class="section level3">
 <h3 id="stoichiometric-equations">Stoichiometric equations<a class="anchor" aria-label="anchor" href="#stoichiometric-equations"></a>
 </h3>
-<p>The package derives its coefficients from balanced oxidation reactions, following the step-by-step method of Telmosse (2022), with 22.4 L/mol replaced by 22.414 L/mol (Livesey &amp; Elia, 1988):</p>
+<p>The package derives its coefficients from balanced oxidation reactions at 22.414 L/mol (Livesey &amp; Elia, 1988):</p>
 <ul>
 <li>glucose: C6H12O6 + 6 O2 -&gt; 6 CO2 + 6 H2O (0.7465 L O2 and CO2 per g)</li>
-<li>TAG-type (Telmosse, 2022, matched to Institute of Medicine, 2005): C53.4H99.2O6 + 75.2 O2 -&gt; 53.4 CO2 + 49.6 H2O (2.0129 L O2 and 1.4294 L CO2 per g)</li>
-<li>protein: general values of Livesey &amp; Elia (1988), 1.0103 L O2 and 0.8436 L CO2 per g; 2.9154 g protein per g urea</li>
+<li>fat: dioleoyl-palmitoyl-glycerol, the reference fat of Livesey &amp; Elia (1988): C55H102O6 + 77.5 O2 -&gt; 55 CO2 + 51 H2O (2.0212 L O2 and 1.4344 L CO2 per g, RQ 0.7097)</li>
+<li>protein: Kleiber’s (1961) standard protein without sulfur, oxidized to urea: C100H159N26O32 + 104.25 O2 -&gt; 87 CO2 + 13 CO(NH2)2 + 53.5 H2O (1.0443 L O2 and 0.8715 L CO2 per g, RQ 0.835; 2.8660 g protein per g urea)</li>
 </ul>
-<pre><code><span><span class="fu">CHO</span> <span class="op">(</span><span class="va">g</span><span class="op">/</span><span class="va">min</span><span class="op">)</span> <span class="op">=</span> <span class="fl">4.6211</span> <span class="op">*</span> <span class="va">VCO2</span> <span class="op">-</span> <span class="fl">3.2815</span> <span class="op">*</span> <span class="va">VO2</span></span>
-<span><span class="fu">Fat</span> <span class="op">(</span><span class="va">g</span><span class="op">/</span><span class="va">min</span><span class="op">)</span> <span class="op">=</span> <span class="fl">1.7137</span> <span class="op">*</span> <span class="va">VO2</span> <span class="op">-</span> <span class="fl">1.7137</span> <span class="op">*</span> <span class="va">VCO2</span></span></code></pre>
-<p><code><a href="reference/gas_yield.html">gas_yield()</a></code> computes the gas volumes for any formula, and <code><a href="articles/stoichiometry.html">vignette("stoichiometry")</a></code> gives the reasoning and sources for each choice.</p>
+<pre><code><span><span class="fu">CHO</span> <span class="op">(</span><span class="va">g</span><span class="op">/</span><span class="va">min</span><span class="op">)</span> <span class="op">=</span> <span class="fl">4.6143</span> <span class="op">*</span> <span class="va">VCO2</span> <span class="op">-</span> <span class="fl">3.2746</span> <span class="op">*</span> <span class="va">VO2</span></span>
+<span><span class="fu">Fat</span> <span class="op">(</span><span class="va">g</span><span class="op">/</span><span class="va">min</span><span class="op">)</span> <span class="op">=</span> <span class="fl">1.7041</span> <span class="op">*</span> <span class="va">VO2</span> <span class="op">-</span> <span class="fl">1.7041</span> <span class="op">*</span> <span class="va">VCO2</span></span></code></pre>
+<p>The rates are net rates and are not truncated at zero: a negative fat oxidation (nonprotein RER above 1) is reported as computed.</p>
+<p><code><a href="reference/gas_yield.html">gas_yield()</a></code> computes the gas volumes for any formula, and <code><a href="articles/stoichiometry.html">vignette("stoichiometry")</a></code> gives the reasoning and sources for each choice. <code><a href="reference/oxidation_constants.html">oxidation_constants()</a></code> lets you choose another lipid, molar volume, protein factors or energy values, and <code><a href="reference/compare_constants.html">compare_constants()</a></code> shows how much the choice changes the results.</p>
+</div>
+<div class="section level3">
+<h3 id="uncertainty">Uncertainty<a class="anchor" aria-label="anchor" href="#uncertainty"></a>
+</h3>
+<p><code><a href="reference/analyze_oxidation.html">analyze_oxidation()</a></code> propagates measurement uncertainty (<code><a href="reference/oxidation_uncertainty.html">oxidation_uncertainty()</a></code>) and reports, for each rate, its standard uncertainty and its systematic part. <code><a href="reference/uncertainty_budget.html">uncertainty_budget()</a></code> ranks the sources, and summaries report SD, SE or a t-based CI with the subject as the unit. See <code><a href="articles/uncertainty.html">vignette("uncertainty")</a></code>.</p>
 </div>
 <div class="section level3">
 <h3 id="exogenous-cho-from-13c">Exogenous CHO from 13C<a class="anchor" aria-label="anchor" href="#exogenous-cho-from-13c"></a>

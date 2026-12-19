@@ -11,8 +11,9 @@ plot_oxidation_timecourse(
   by = NULL,
   time_col = "time",
   show_error = TRUE,
-  error_type = c("sd", "se"),
-  dodge_width = 3
+  error_type = c("sd", "se", "ci"),
+  dodge_width = 3,
+  level = 0.95
 )
 ```
 
@@ -36,15 +37,21 @@ plot_oxidation_timecourse(
 
 - show_error:
 
-  Show error bars (SD or SE)
+  Show error bars
 
 - error_type:
 
-  Type of error bars: "sd" or "se"
+  Type of error bars: "sd", "se" or "ci" (t-based confidence interval).
+  Means and errors are computed across subjects with
+  [`summarize_oxidation()`](https://jotremblay.github.io/oxidizr/reference/summarize_oxidation.md).
 
 - dodge_width:
 
   Width for position_dodge (default: 3)
+
+- level:
+
+  Confidence level when `error_type = "ci"` (default 0.95)
 
 ## Value
 
