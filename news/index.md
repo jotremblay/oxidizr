@@ -2,6 +2,84 @@
 
 ## oxidizr (development version)
 
+### 13C methods of Péronnet and co-authors
+
+- The computations were compared with the equations and constants of
+  eleven papers of Péronnet and co-authors (1990 to 2009). The exogenous
+  glucose, plasma glucose, muscle glycogen and liver glucose equations
+  agree with Péronnet et al. (1998).
+  `oxidation_constants(lipid = "fatty_acid", molar_volume = "real_gas", protein = "livesey_elia", energy = "peronnet_massicotte")`
+  reproduces their constants (k = 0.7426 L CO2 per g glucose; 4.5850,
+  3.2255, 1.6946 and 1.7012 within 0.05 percent). The new
+  [`vignette("peronnet-methods")`](https://jotremblay.github.io/oxidizr/articles/peronnet-methods.md)
+  gives the correspondence and the differences.
+- [`analyze_oxidation()`](https://jotremblay.github.io/oxidizr/reference/analyze_oxidation.md)
+  uses the measured reference stored in the `rref` table of
+  `IsotopeData` when no `control_protocol` is given (the value at rest
+  before ingestion; Péronnet et al., 1998). The `rref` table was stored
+  but not used before. A reference table can have the protocol column as
+  a key.
+- New
+  [`calc_exogenous_cho_dual()`](https://jotremblay.github.io/oxidizr/reference/calc_exogenous_cho_dual.md):
+  exogenous substrate oxidation from two trials with different
+  enrichments (Péronnet et al., 1990, Eq. 11 and 13), which does not
+  depend on a reference value.
+- New argument `co2_recovery` of
+  [`analyze_oxidation()`](https://jotremblay.github.io/oxidizr/reference/analyze_oxidation.md),
+  [`calc_exogenous_cho()`](https://jotremblay.github.io/oxidizr/reference/calc_exogenous_cho.md)
+  and
+  [`calc_plasma_cho()`](https://jotremblay.github.io/oxidizr/reference/calc_plasma_cho.md):
+  the fraction of CO2 recovered in expired gas (Burelle et al., 1999:
+  0.8 at rest, 1.0 during exercise).
+- [`analyze_oxidation()`](https://jotremblay.github.io/oxidizr/reference/analyze_oxidation.md)
+  reports the number of rows before the equilibration delay of the
+  bicarbonate pool (new argument `equilibration`, default 30 min) when
+  it computes the 13C rates.
+- New
+  [`delta_to_atom_percent()`](https://jotremblay.github.io/oxidizr/reference/delta_to_atom_percent.md)
+  and
+  [`atom_percent_to_delta()`](https://jotremblay.github.io/oxidizr/reference/delta_to_atom_percent.md).
+
+### Package
+
+- New
+  [`example_study()`](https://jotremblay.github.io/oxidizr/reference/example_study.md):
+  a simulated crossover study with 13C-glucose, for examples that run
+  without user data.
+- The list defaults of `SubjectData` use the form that S7 1.0 requires;
+  the package loads without the S7 deprecation warning.
+- New `inst/CITATION` and `CITATION.cff`.
+
+### Figures
+
+- [`plot_energy_contribution()`](https://jotremblay.github.io/oxidizr/reference/plot_energy_contribution.md)
+  draws the error bars at the cumulative mean of each substrate. The
+  error bars were drawn at the wrong height before, because the stacking
+  order of the bars differed from the order of the cumulative sum.
+- [`plot_energy_contribution()`](https://jotremblay.github.io/oxidizr/reference/plot_energy_contribution.md)
+  and
+  [`plot_cho_partition()`](https://jotremblay.github.io/oxidizr/reference/plot_cho_partition.md)
+  show total carbohydrate for a group without isotope data (a control
+  trial). The carbohydrate segment of such a group was missing before.
+- New value `"mus_liv"` of the argument `partition` of
+  [`plot_energy_contribution()`](https://jotremblay.github.io/oxidizr/reference/plot_energy_contribution.md):
+  exogenous glucose, liver glucose and muscle glycogen. The argument
+  `type` of
+  [`plot_cho_partition()`](https://jotremblay.github.io/oxidizr/reference/plot_cho_partition.md)
+  now selects the partition; the function ignored it before.
+- [`plot_isotope_enrichment()`](https://jotremblay.github.io/oxidizr/reference/plot_isotope_enrichment.md)
+  draws one line per protocol by default.
+- [`plot_oxidation_timecourse()`](https://jotremblay.github.io/oxidizr/reference/plot_oxidation_timecourse.md)
+  and
+  [`plot_isotope_enrichment()`](https://jotremblay.github.io/oxidizr/reference/plot_isotope_enrichment.md)
+  accept a numeric grouping variable.
+  [`plot_energy_contribution()`](https://jotremblay.github.io/oxidizr/reference/plot_energy_contribution.md)
+  places the error bar of a negative mean contribution at the lower end
+  of its segment.
+- All figures use the Okabe-Ito palette, which people with colour vision
+  deficiency can distinguish. The caption states that the bars show the
+  mean and the standard deviation.
+
 ### Default constants and net rates
 
 - **Results change.** The default constants now follow the review of

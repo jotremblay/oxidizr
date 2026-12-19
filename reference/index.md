@@ -29,6 +29,8 @@ High-level functions for complete analysis
   : Create Oxidation Study Object
 - [`analyze_oxidation()`](https://jotremblay.github.io/oxidizr/reference/analyze_oxidation.md)
   : Analyze Oxidation (Main Workflow)
+- [`example_study()`](https://jotremblay.github.io/oxidizr/reference/example_study.md)
+  : Simulated Example Study
 
 ## Data Validation
 
@@ -100,10 +102,15 @@ Functions for calculating substrate oxidation rates
   : Calculate Exogenous CHO Oxidation
 - [`calc_plasma_cho()`](https://jotremblay.github.io/oxidizr/reference/calc_plasma_cho.md)
   : Calculate Plasma CHO Oxidation
+- [`calc_exogenous_cho_dual()`](https://jotremblay.github.io/oxidizr/reference/calc_exogenous_cho_dual.md)
+  : Exogenous Substrate Oxidation from Two Enrichments
 - [`calc_fexo()`](https://jotremblay.github.io/oxidizr/reference/calc_fexo.md)
   : Calculate Fraction Exogenous (Fexo)
 - [`calc_rref()`](https://jotremblay.github.io/oxidizr/reference/calc_rref.md)
   : Calculate Reference Enrichment (Rref)
+- [`delta_to_atom_percent()`](https://jotremblay.github.io/oxidizr/reference/delta_to_atom_percent.md)
+  [`atom_percent_to_delta()`](https://jotremblay.github.io/oxidizr/reference/delta_to_atom_percent.md)
+  : Convert Between Delta 13C and Atom Percent
 - [`stoich_coefficients`](https://jotremblay.github.io/oxidizr/reference/stoich_coefficients.md)
   : Stoichiometric coefficients
 - [`gas_yield()`](https://jotremblay.github.io/oxidizr/reference/gas_yield.md)

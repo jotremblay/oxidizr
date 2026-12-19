@@ -17,7 +17,9 @@ analyze_oxidation(
   exercise_duration = 120,
   constants = oxidation_constants(),
   uncertainty = oxidation_uncertainty(),
-  rref_by_subject = FALSE
+  rref_by_subject = FALSE,
+  co2_recovery = 1,
+  equilibration = 30
 )
 ```
 
@@ -43,7 +45,13 @@ analyze_oxidation(
 
 - control_protocol:
 
-  Name of control protocol for Rref (required if isotopes present)
+  Name of the control protocol (exercise without the labelled substrate)
+  that gives the background enrichment Rref. If NULL and the IsotopeData
+  holds a measured reference (its `rref` table, for example each
+  subject's value at rest before ingestion; Péronnet et al., 1998), that
+  table is used. A rest reference is suitable only with a substrate of
+  high enrichment (Péronnet et al., 1993). If NULL and there is no
+  `rref` table, the 13C calculations are skipped.
 
 - validate:
 
@@ -83,6 +91,20 @@ analyze_oxidation(
   studies; see
   [`calc_rref()`](https://jotremblay.github.io/oxidizr/reference/calc_rref.md)).
   Default: FALSE.
+
+- co2_recovery:
+
+  Fraction of the CO2 produced in the tissues that is recovered in
+  expired gas, for the 13C equations (default: 1, exercise; Burelle et
+  al., 1999, use 0.8 at rest).
+
+- equilibration:
+
+  Time (min) that the 13C calculations need for the labelled CO2 to
+  equilibrate with the bicarbonate pool (default: 30). Péronnet and
+  co-authors compute the rates only after 30 to 40 min of exercise. A
+  message names the number of earlier time points; use `time_range` to
+  exclude them. NULL gives no message.
 
 ## Value
 

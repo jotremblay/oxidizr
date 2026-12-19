@@ -5,10 +5,11 @@ articles:
   analysis-pipeline: analysis-pipeline.html
   data-quality: data-quality.html
   getting-started: getting-started.html
+  peronnet-methods: peronnet-methods.html
   review-example: review-example.html
   stoichiometry: stoichiometry.html
   uncertainty: uncertainty.html
-last_built: 2026-12-19T19:47Z
+last_built: 2026-12-19T20:23Z
 urls:
   reference: https://jotremblay.github.io/oxidizr/reference
   article: https://jotremblay.github.io/oxidizr/articles

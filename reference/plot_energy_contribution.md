@@ -27,11 +27,16 @@ plot_energy_contribution(
 
 - partition:
 
-  Show CHO partition (exo/endo) instead of total
+  Which carbohydrate sources to show: `FALSE` (default) for total CHO;
+  `TRUE` or `"exo_endo"` for exogenous and endogenous CHO; `"mus_liv"`
+  for exogenous glucose, glucose from the liver and muscle glycogen
+  (needs plasma glucose 13C). A group with no 13C partition, such as the
+  control trial, shows total CHO.
 
 - show_error:
 
-  Show error bars
+  Show error bars. Each bar extends downward from the top of its
+  segment.
 
 - error_type:
 
@@ -46,3 +51,22 @@ plot_energy_contribution(
 ## Value
 
 A ggplot2 object
+
+## Examples
+
+``` r
+results <- analyze_oxidation(example_study(), control_protocol = "Water",
+                             time_range = c(60, 120), validate = FALSE)
+#> 
+#> ── Analyzing Oxidation ─────────────────────────────────────────────────────────
+#> ℹ Filtering to time range: 60 - 120
+#> ℹ Calculating protein oxidation from urea
+#> ℹ Calculating substrate oxidation
+#> ℹ Calculating exogenous CHO oxidation
+#> ℹ Calculating energy contributions
+#> ℹ Propagating uncertainty (linear): rref_subject
+#> ✔ Analysis complete
+plot_energy_contribution(results)
+
+plot_energy_contribution(results, partition = "mus_liv", error_type = "ci")
+```

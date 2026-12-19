@@ -126,6 +126,18 @@ The typical analysis workflow consists of:
 - [`vignette("data-quality")`](https://jotremblay.github.io/oxidizr/articles/data-quality.md):
   Validation and quality control
 
+- [`vignette("stoichiometry")`](https://jotremblay.github.io/oxidizr/articles/stoichiometry.md):
+  Constants and their sources
+
+- [`vignette("uncertainty")`](https://jotremblay.github.io/oxidizr/articles/uncertainty.md):
+  Propagation of measurement uncertainty
+
+- [`vignette("review-example")`](https://jotremblay.github.io/oxidizr/articles/review-example.md):
+  Worked example with 13C-glucose
+
+- [`vignette("peronnet-methods")`](https://jotremblay.github.io/oxidizr/articles/peronnet-methods.md):
+  Correspondence with the methods of Péronnet and co-authors
+
 ## See also
 
 Useful links:

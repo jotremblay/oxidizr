@@ -17,3 +17,5 @@
   Oxidation](https://jotremblay.github.io/oxidizr/articles/uncertainty.md):
 - [Worked Example: Fuel Selection with
   13C-Glucose](https://jotremblay.github.io/oxidizr/articles/review-example.md):
+- [13C-Glucose Methods of Péronnet and
+  Co-authors](https://jotremblay.github.io/oxidizr/articles/peronnet-methods.md):

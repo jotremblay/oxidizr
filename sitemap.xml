@@ -7,6 +7,7 @@
 <url><loc>https://jotremblay.github.io/oxidizr/articles/data-quality.html</loc></url>
 <url><loc>https://jotremblay.github.io/oxidizr/articles/getting-started.html</loc></url>
 <url><loc>https://jotremblay.github.io/oxidizr/articles/index.html</loc></url>
+<url><loc>https://jotremblay.github.io/oxidizr/articles/peronnet-methods.html</loc></url>
 <url><loc>https://jotremblay.github.io/oxidizr/articles/review-example.html</loc></url>
 <url><loc>https://jotremblay.github.io/oxidizr/articles/stoichiometry.html</loc></url>
 <url><loc>https://jotremblay.github.io/oxidizr/articles/uncertainty.html</loc></url>
@@ -31,6 +32,7 @@
 <url><loc>https://jotremblay.github.io/oxidizr/reference/calc_energy_percent.html</loc></url>
 <url><loc>https://jotremblay.github.io/oxidizr/reference/calc_energy_yield.html</loc></url>
 <url><loc>https://jotremblay.github.io/oxidizr/reference/calc_exogenous_cho.html</loc></url>
+<url><loc>https://jotremblay.github.io/oxidizr/reference/calc_exogenous_cho_dual.html</loc></url>
 <url><loc>https://jotremblay.github.io/oxidizr/reference/calc_fexo.html</loc></url>
 <url><loc>https://jotremblay.github.io/oxidizr/reference/calc_plasma_cho.html</loc></url>
 <url><loc>https://jotremblay.github.io/oxidizr/reference/calc_protein_gas_exchange.html</loc></url>
@@ -49,6 +51,7 @@
 <url><loc>https://jotremblay.github.io/oxidizr/reference/compare_constants.html</loc></url>
 <url><loc>https://jotremblay.github.io/oxidizr/reference/create_quality_report_template.html</loc></url>
 <url><loc>https://jotremblay.github.io/oxidizr/reference/create_report_template.html</loc></url>
+<url><loc>https://jotremblay.github.io/oxidizr/reference/delta_to_atom_percent.html</loc></url>
 <url><loc>https://jotremblay.github.io/oxidizr/reference/detect_outliers_iqr.html</loc></url>
 <url><loc>https://jotremblay.github.io/oxidizr/reference/detect_steady_state.html</loc></url>
 <url><loc>https://jotremblay.github.io/oxidizr/reference/detect_steady_state_cv.html</loc></url>
@@ -58,6 +61,7 @@
 <url><loc>https://jotremblay.github.io/oxidizr/reference/energy_factors.html</loc></url>
 <url><loc>https://jotremblay.github.io/oxidizr/reference/environment_thresholds.html</loc></url>
 <url><loc>https://jotremblay.github.io/oxidizr/reference/estimate_protein_simple.html</loc></url>
+<url><loc>https://jotremblay.github.io/oxidizr/reference/example_study.html</loc></url>
 <url><loc>https://jotremblay.github.io/oxidizr/reference/export_table_xlsx.html</loc></url>
 <url><loc>https://jotremblay.github.io/oxidizr/reference/filter_steady_state.html</loc></url>
 <url><loc>https://jotremblay.github.io/oxidizr/reference/filter_time_range.html</loc></url>

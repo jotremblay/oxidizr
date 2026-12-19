@@ -7,16 +7,16 @@
 ## Citation
 
 Source:
-[`DESCRIPTION`](https://github.com/jotremblay/oxidizr/blob/main/DESCRIPTION)
+[`inst/CITATION`](https://github.com/jotremblay/oxidizr/blob/main/inst/CITATION)
 
 Tremblay J (2026). *oxidizr: Substrate Oxidation Analysis During
 Exercise*. R package version 0.1.0,
-<https://jotremblay.github.io/oxidizr/>.
+<https://github.com/jotremblay/oxidizr>.
 
     @Manual{,
       title = {oxidizr: Substrate Oxidation Analysis During Exercise},
       author = {Jonathan Tremblay},
       year = {2026},
       note = {R package version 0.1.0},
-      url = {https://jotremblay.github.io/oxidizr/},
+      url = {https://github.com/jotremblay/oxidizr},
     }

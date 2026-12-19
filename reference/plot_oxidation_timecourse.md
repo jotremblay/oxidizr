@@ -56,3 +56,19 @@ plot_oxidation_timecourse(
 ## Value
 
 A ggplot2 object
+
+## Examples
+
+``` r
+results <- analyze_oxidation(example_study(), control_protocol = "Water",
+                             validate = FALSE)
+#> 
+#> ── Analyzing Oxidation ─────────────────────────────────────────────────────────
+#> ℹ Calculating protein oxidation from urea
+#> ℹ Calculating substrate oxidation
+#> ℹ Calculating exogenous CHO oxidation
+#> ℹ Calculating energy contributions
+#> ℹ Propagating uncertainty (linear): rref_subject
+#> ✔ Analysis complete
+plot_oxidation_timecourse(results, by = "protocol", error_type = "se")
+```

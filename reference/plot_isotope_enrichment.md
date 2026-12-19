@@ -26,7 +26,9 @@ plot_isotope_enrichment(
 
 - by:
 
-  Grouping variable
+  Grouping variable. The default (NULL) is the protocol column of the
+  isotope data when there is one, so that the trials with and without
+  the labelled substrate are not pooled. Use `by = FALSE` to pool them.
 
 - time_col:
 
