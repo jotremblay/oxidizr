@@ -1,7 +1,8 @@
 Package: oxidizr
 Title: Substrate Oxidation Analysis During Exercise
-Version: 0.1.0
-Authors@R: person("Jonathan", "Tremblay", email = "jonathan.tremblay@umontreal.ca", role = c("aut", "cre"))
+Version: 0.2.0
+Authors@R: person("Jonathan", "Tremblay", email = "jonathan.tremblay@umontreal.ca", role = c("aut", "cre"),
+    comment = c(affiliation = "École de kinésiologie et des sciences de l'activité physique, Faculté de médecine, Université de Montréal; Centre ÉPIC and Research Centre, Montreal Heart Institute, Montréal, Canada"))
 Description: Analyze substrate oxidation during exercise using indirect
     calorimetry and stable isotope tracers. Calculates carbohydrate, fat, and
     protein oxidation rates with optional partitioning of exogenous vs endogenous

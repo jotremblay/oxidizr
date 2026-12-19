@@ -108,7 +108,7 @@ Useful links:
 
 }
 \author{
-\strong{Maintainer}: Jonathan Tremblay \email{jonathan.tremblay@umontreal.ca}
+\strong{Maintainer}: Jonathan Tremblay \email{jonathan.tremblay@umontreal.ca} (École de kinésiologie et des sciences de l'activité physique, Faculté de médecine, Université de Montréal; Centre ÉPIC and Research Centre, Montreal Heart Institute, Montréal, Canada)
 
 }
 \keyword{internal}
