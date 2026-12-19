@@ -9,7 +9,7 @@ total energy expenditure (typically 5-15% during exercise).
 estimate_protein_simple(
   total_energy,
   protein_percent = 0.05,
-  protein_factor = 4.7
+  protein_factor = energy_factors$protein
 )
 ```
 
@@ -25,7 +25,8 @@ estimate_protein_simple(
 
 - protein_factor:
 
-  Energy per gram protein (default: 4.70 kcal/g)
+  Energy per gram protein (default: `energy_factors$protein`, 4.70
+  kcal/g)
 
 ## Value
 

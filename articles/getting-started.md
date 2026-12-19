@@ -10,6 +10,7 @@ data.
 ## Installation
 
 ``` r
+
 # Install from local source
 devtools::install("path/to/oxidizr")
 
@@ -22,6 +23,7 @@ devtools::install("path/to/oxidizr")
 ### 1. Load the Package
 
 ``` r
+
 library(oxidizr)
 library(ggplot2)
 ```
@@ -31,6 +33,7 @@ library(ggplot2)
 For this example, we’ll create some simulated calorimetry data:
 
 ``` r
+
 # Simulated calorimetry data
 calo_df <- data.frame(
   id = rep(1:5, each = 4),
@@ -56,6 +59,7 @@ head(calo_df)
 The first step is to wrap your data in an S7 class:
 
 ``` r
+
 calo <- CalorimetryData(
   data = calo_df,
   id_col = "id",
@@ -84,6 +88,7 @@ Use the
 function to calculate CHO and fat oxidation:
 
 ``` r
+
 oxidation <- calc_substrate_oxidation(calo)
 
 # View results
@@ -91,12 +96,12 @@ head(oxidation)
 #> # A tibble: 6 × 10
 #>      id  time protocol cho_total fat_total protein_ox   rer rer_np vo2_lmin
 #>   <int> <dbl> <chr>        <dbl>     <dbl>      <dbl> <dbl>  <dbl>    <dbl>
-#> 1     1    30 Control       3.77    0               0 1.08   1.08      2.22
+#> 1     1    30 Control       3.78    0               0 1.08   1.08      2.22
 #> 2     1    60 Control       2.59    0.306           0 0.930  0.930     2.55
 #> 3     1    90 Control       2.82    0               0 1.01   1.01      2.01
-#> 4     1   120 Control       3.11    0.0879          0 0.979  0.979     2.50
+#> 4     1   120 Control       3.11    0.0880          0 0.979  0.979     2.50
 #> 5     2    30 Control       3.76    0               0 1.02   1.02      2.62
-#> 6     2    60 Control       1.58    0.769           0 0.835  0.835     2.73
+#> 6     2    60 Control       1.58    0.770           0 0.835  0.835     2.73
 #> # ℹ 1 more variable: vco2_lmin <dbl>
 ```
 
@@ -105,6 +110,7 @@ head(oxidation)
 Convert oxidation rates to energy yield and percentages:
 
 ``` r
+
 energy <- calc_energy_yield(oxidation)
 energy <- calc_energy_percent(energy)
 
@@ -118,9 +124,9 @@ energy |>
 #> 1     1    30         100      0       14.0
 #> 2     1    60          77.0   23.0     12.5
 #> 3     1    90         100      0       10.5
-#> 4     1   120          93.3    6.69    12.4
+#> 4     1   120          93.3    6.70    12.4
 #> 5     2    30         100      0       14.0
-#> 6     2    60          44.8   55.2     13.1
+#> 6     2    60          44.7   55.3     13.1
 ```
 
 ### 6. Visualize Results
@@ -128,6 +134,7 @@ energy |>
 #### Time Course Plot
 
 ``` r
+
 plot_oxidation_timecourse(oxidation, substrate = "all", by = "protocol")
 ```
 
@@ -136,6 +143,7 @@ plot_oxidation_timecourse(oxidation, substrate = "all", by = "protocol")
 #### RER Plot
 
 ``` r
+
 plot_rer_timecourse(oxidation, by = "protocol")
 ```
 
@@ -144,6 +152,7 @@ plot_rer_timecourse(oxidation, by = "protocol")
 #### Energy Contribution Bar Chart
 
 ``` r
+
 # Create results object for plotting
 results <- OxidationResults(
   oxidation_rates = as.data.frame(oxidation),
@@ -160,6 +169,7 @@ plot_energy_contribution(results, by = "protocol")
 Create publication-ready tables:
 
 ``` r
+
 tbl_oxidation_summary(results, by = "protocol")
 ```
 
@@ -174,6 +184,7 @@ For studies using 13C-labeled substrates, you can calculate exogenous
 carbohydrate oxidation:
 
 ``` r
+
 # Create isotope data
 iso_data <- IsotopeData(
   rexp = rexp_df,    # Expired CO2 enrichment
@@ -203,29 +214,37 @@ plot_cho_partition(results, by = "protocol")
 
 ### Stoichiometric Equations
 
-The package uses stoichiometric equations for carbohydrate and fat
-oxidation. These are based on general principles (Livesey & Elia, 1988)
-with specific coefficients parameterized as presented in Telmosse
-(2022), derived from Institute of Medicine (2005) data.
+The coefficients come from the balanced oxidation reactions of glucose
+and of a representative triacylglycerol (TAG-type C53.4H99.2O6),
+following Telmosse (2022), with a molar volume of 22.414 L/mol (Livesey
+& Elia, 1988). See
+[`vignette("stoichiometry")`](https://jotremblay.github.io/oxidizr/articles/stoichiometry.md)
+for the derivation and the reasons for each choice.
 
 **Carbohydrate oxidation:**
-$$CHO\ (g/min) = 4.618 \times VCO_{2} - 3.279 \times VO_{2}$$
+``` math
+CHO\ (g/min) = 4.6211 \times VCO_2 - 3.2815 \times VO_2
+```
 
 **Fat oxidation:**
-$$Fat\ (g/min) = - 1.712 \times VCO_{2} + 1.712 \times VO_{2}$$
+``` math
+Fat\ (g/min) = 1.7137 \times VO_2 - 1.7137 \times VCO_2
+```
 
 ### Exogenous CHO from Isotopes
 
-When using 13C tracers, the formula for exogenous carbohydrate oxidation
-utilizes a CO2/CHO conversion ratio of 0.747 L CO2 per gram CHO oxidized
-(Péronnet & Massicotte, 1991; Telmosse, 2022).
+The exogenous CHO equation divides by the CO2 produced per gram of
+glucose, 0.7465 L/g, from the same glucose reaction.
 
-$$CHO_{exo} = \frac{VCO_{2} \times \left( R_{exp} - R_{ref} \right)}{\left( R_{exo} - R_{ref} \right) \times 0.747}$$
+``` math
+CHO_{exo} = \frac{VCO_2 \times (R_{exp} - R_{ref})}{(R_{exo} - R_{ref}) \times 0.7465}
+```
 
 ### Energy Factors
 
-Default energy conversion factors (kcal/g) are based on Institute of
-Medicine (2005): - Carbohydrate: 3.72 - Fat: 9.44 - Protein: 4.70
+Default energy conversion factors (kcal/g) are the heats of combustion
+of Institute of Medicine (2005, Table 5-1), which repeat Livesey & Elia
+(1988): - Carbohydrate (glucose): 3.72 - Fat: 9.44 - Protein: 4.70
 
 ## References
 
@@ -247,14 +266,15 @@ Medicine (2005): - Carbohydrate: 3.72 - Fat: 9.44 - Protein: 4.70
 ## Session Info
 
 ``` r
+
 sessionInfo()
-#> R version 4.5.2 (2025-10-31)
+#> R version 4.6.2 (2026-10-29)
 #> Platform: x86_64-pc-linux-gnu
-#> Running under: Ubuntu 24.04.3 LTS
+#> Running under: Ubuntu 26.04.1 LTS
 #> 
 #> Matrix products: default
 #> BLAS:   /usr/lib/x86_64-linux-gnu/openblas-pthread/libblas.so.3 
-#> LAPACK: /usr/lib/x86_64-linux-gnu/openblas-pthread/libopenblasp-r0.3.26.so;  LAPACK version 3.12.0
+#> LAPACK: /usr/lib/x86_64-linux-gnu/openblas-pthread/libopenblasp-r0.3.32.so;  LAPACK version 3.12.0
 #> 
 #> locale:
 #>  [1] LC_CTYPE=C.UTF-8       LC_NUMERIC=C           LC_TIME=C.UTF-8       
@@ -269,21 +289,21 @@ sessionInfo()
 #> [1] stats     graphics  grDevices utils     datasets  methods   base     
 #> 
 #> other attached packages:
-#> [1] ggplot2_4.0.1 oxidizr_0.1.0
+#> [1] ggplot2_4.0.5 oxidizr_0.1.0
 #> 
 #> loaded via a namespace (and not attached):
-#>  [1] gtable_0.3.6       jsonlite_2.0.0     dplyr_1.1.4        compiler_4.5.2    
-#>  [5] tidyselect_1.2.1   stringr_1.6.0      xml2_1.5.1         tidyr_1.3.2       
-#>  [9] jquerylib_0.1.4    systemfonts_1.3.1  scales_1.4.0       textshaping_1.0.4 
-#> [13] yaml_2.3.12        fastmap_1.2.0      R6_2.6.1           commonmark_2.0.0  
-#> [17] labeling_0.4.3     generics_0.1.4     warp_0.2.2         knitr_1.51        
-#> [21] htmlwidgets_1.6.4  forcats_1.0.1      tibble_3.3.0       desc_1.4.3        
-#> [25] bslib_0.9.0        pillar_1.11.1      RColorBrewer_1.1-3 rlang_1.1.6       
-#> [29] utf8_1.2.6         stringi_1.8.7      cachem_1.1.0       litedown_0.9      
-#> [33] xfun_0.55          fs_1.6.6           sass_0.4.10        S7_0.2.1          
-#> [37] cli_3.6.5          withr_3.0.2        pkgdown_2.2.0      magrittr_2.0.4    
-#> [41] digest_0.6.39      grid_4.5.2         markdown_2.0       slider_0.3.3      
-#> [45] lifecycle_1.0.4    vctrs_0.6.5        evaluate_1.0.5     glue_1.8.0        
-#> [49] farver_2.1.2       ragg_1.5.0         gt_1.2.0           rmarkdown_2.30    
-#> [53] purrr_1.2.0        tools_4.5.2        pkgconfig_2.0.3    htmltools_0.5.9
+#>  [1] gt_1.4.0           sass_0.5.0         utf8_1.2.6         generics_0.1.4    
+#>  [5] tidyr_1.3.2        xml2_1.6.0         stringi_1.8.9      digest_0.6.39     
+#>  [9] magrittr_2.0.5     evaluate_1.0.5     grid_4.6.2         RColorBrewer_1.1-3
+#> [13] fastmap_1.2.0      jsonlite_2.0.0     slider_0.3.3       purrr_1.3.0       
+#> [17] scales_1.4.0       textshaping_1.1.0  jquerylib_0.1.4    cli_3.6.6         
+#> [21] rlang_1.3.0        litedown_1.1       withr_3.0.3        cachem_1.1.0      
+#> [25] yaml_2.3.12        otel_0.3.0         tools_4.6.2        dplyr_1.2.1       
+#> [29] forcats_1.0.1      vctrs_0.7.4        R6_2.6.1           lifecycle_1.0.5   
+#> [33] stringr_1.6.0      fs_2.1.0           htmlwidgets_1.6.4  ragg_1.6.0        
+#> [37] pkgconfig_2.0.3    desc_1.4.3         warp_0.2.3         pkgdown_2.2.1     
+#> [41] pillar_1.11.1      bslib_0.12.0       gtable_0.3.6       glue_1.8.1        
+#> [45] systemfonts_1.3.6  xfun_0.64          tibble_3.3.1       tidyselect_1.2.1  
+#> [49] knitr_1.52         farver_2.1.2       htmltools_0.5.9    rmarkdown_2.32    
+#> [53] labeling_0.4.3     compiler_4.6.2     S7_1.0.1           markdown_2.1
 ```

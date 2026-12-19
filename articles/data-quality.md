@@ -14,6 +14,7 @@ The `oxidizr` package provides comprehensive validation tools to:
 This vignette covers all validation features in detail.
 
 ``` r
+
 library(oxidizr)
 library(dplyr)
 ```
@@ -49,6 +50,7 @@ Issues are categorized by severity:
 The main entry point for comprehensive validation:
 
 ``` r
+
 # Create sample data with some issues
 set.seed(42)
 df <- tibble(
@@ -75,6 +77,7 @@ validation <- validate_study(study, verbose = TRUE)
 Focused validation of calorimetry data:
 
 ``` r
+
 validation_calo <- validate_calorimetry(calo)
 print(validation_calo)
 ```
@@ -84,6 +87,7 @@ print(validation_calo)
 Specialized validators for each data type:
 
 ``` r
+
 # Isotope data
 validation_iso <- validate_isotopes(isotope_data)
 
@@ -104,6 +108,7 @@ validation_consistency <- check_consistency(study)
 The package includes evidence-based thresholds:
 
 ``` r
+
 # Calorimetry thresholds
 cat("Calorimetry Thresholds:\n")
 #> Calorimetry Thresholds:
@@ -151,6 +156,7 @@ str(calorimetry_thresholds, max.level = 2)
 ```
 
 ``` r
+
 # Isotope thresholds
 cat("\nIsotope Thresholds:\n")
 #> 
@@ -198,6 +204,7 @@ Each threshold list contains:
 Override defaults for your specific context:
 
 ``` r
+
 # Custom thresholds for elite athletes
 elite_thresholds <- list(
   vo2 = list(
@@ -231,6 +238,7 @@ validation_elite <- validate_calorimetry(calo, thresholds = elite_thresholds)
 ### Accessing Issues
 
 ``` r
+
 # Get issues as tibble
 issues <- get_data(validation, what = "issues")
 
@@ -245,6 +253,7 @@ range_issues <- issues |> filter(category == "range")
 ### Summary Statistics
 
 ``` r
+
 # Summary by category
 summary(validation)
 #> # A tibble: 3 × 5
@@ -258,6 +267,7 @@ summary(validation)
 ### Recommendations
 
 ``` r
+
 # Get recommendations
 recs <- get_data(validation, what = "recommendations")
 if (!is.null(recs) && nrow(recs) > 0) {
@@ -277,6 +287,7 @@ if (!is.null(recs) && nrow(recs) > 0) {
 ### Quality Dashboard
 
 ``` r
+
 if (nrow(validation@issues) > 0) {
   plot_data_quality(validation)
 }
@@ -287,6 +298,7 @@ if (nrow(validation@issues) > 0) {
 ### Missing Data Patterns
 
 ``` r
+
 # Heatmap of missing data
 plot_missing_data(calo, type = "heatmap")
 ```
@@ -294,6 +306,7 @@ plot_missing_data(calo, type = "heatmap")
 ![](data-quality_files/figure-html/missing-heatmap-1.png)
 
 ``` r
+
 # Bar plot of missing by variable
 plot_missing_data(calo, type = "bar")
 ```
@@ -303,6 +316,7 @@ plot_missing_data(calo, type = "bar")
 ### Range Validation
 
 ``` r
+
 # Time series with out-of-range highlighted
 plot_validation_timeseries(calo)
 ```
@@ -312,6 +326,7 @@ plot_validation_timeseries(calo)
 ### Outlier Detection
 
 ``` r
+
 # Outliers highlighted in time series
 plot_outliers(calo, validation)
 ```
@@ -323,18 +338,20 @@ plot_outliers(calo, validation)
 ### Validation Summary Table
 
 ``` r
+
 tbl_validation_summary(validation, group_by = "category")
 ```
 
-| Validation Summary                           |        |        |          |      |                 |
-|----------------------------------------------|--------|--------|----------|------|-----------------|
-| Validation Failed (4 error(s), 1 warning(s)) |        |        |          |      |                 |
-| Category                                     | Issues | Errors | Warnings | Info | Affected Values |
-| calorimetry                                  | 6      | 4      | 1        | 1    | 7               |
+| Validation Summary |  |  |  |  |  |
+|----|----|----|----|----|----|
+| Validation Failed (4 error(s), 1 warning(s)) |  |  |  |  |  |
+| Category | Issues | Errors | Warnings | Info | Affected Values |
+| calorimetry | 6 | 4 | 1 | 1 | 7 |
 
 ### Data Completeness Table
 
 ``` r
+
 tbl_data_completeness(calo, by = "variable")
 ```
 
@@ -349,14 +366,15 @@ tbl_data_completeness(calo, by = "variable")
 ### Outlier Table
 
 ``` r
+
 tbl_outliers(validation)
 ```
 
-| Outlier Detection Summary |          |       |            |            |               |                                                   |
-|---------------------------|----------|-------|------------|------------|---------------|---------------------------------------------------|
-| 1 outlier issue(s) found  |          |       |            |            |               |                                                   |
-| Variable                  | Severity | Count | % Affected | Threshold  | Sample Values | Description                                       |
-| vo2                       | warning  | 2     | 13.3%      | 1.5 \* IQR | 0.15, 7.5     | Statistical outliers detected in VO2 (IQR method) |
+| Outlier Detection Summary |  |  |  |  |  |  |
+|----|----|----|----|----|----|----|
+| 1 outlier issue(s) found |  |  |  |  |  |  |
+| Variable | Severity | Count | % Affected | Threshold | Sample Values | Description |
+| vo2 | warning | 2 | 13.3% | 1.5 \* IQR | 0.15, 7.5 | Statistical outliers detected in VO2 (IQR method) |
 
 ## Steady-State Detection
 
@@ -374,6 +392,7 @@ Non-steady data can lead to:
 Based on Robergs et al. (2010):
 
 ``` r
+
 # Coefficient of variation method
 ss_cv <- detect_steady_state_cv(
   calo,
@@ -404,6 +423,7 @@ ss_cv |>
 ### Rolling Variance Method
 
 ``` r
+
 # Variance method (auto threshold)
 ss_var <- detect_steady_state_variance(
   calo,
@@ -415,6 +435,7 @@ ss_var <- detect_steady_state_variance(
 ### Combined Detection
 
 ``` r
+
 # Combine both methods for robustness
 ss_combined <- detect_steady_state(
   calo,
@@ -429,6 +450,7 @@ ss_combined <- detect_steady_state(
 ### Visualizing Steady-State
 
 ``` r
+
 plot_steady_state(ss_combined)
 ```
 
@@ -437,21 +459,23 @@ plot_steady_state(ss_combined)
 ### Steady-State Summary
 
 ``` r
+
 tbl_steady_state(ss_combined)
 ```
 
-| Steady-State Detection Summary                              |              |               |            |         |
-|-------------------------------------------------------------|--------------|---------------|------------|---------|
-| Method: both \| CV threshold: 10% \| Min duration: 2 points |              |               |            |         |
-| Subject                                                     | Observations | Steady Points | Steady (%) | Periods |
-| 1                                                           | 5            | 0             | 0.00       | 0       |
-| 2                                                           | 5            | 0             | 0.00       | 0       |
-| 3                                                           | 5            | 0             | 0.00       | 0       |
-| Overall: 0% of data in steady-state                         |              |               |            |         |
+| Steady-State Detection Summary |  |  |  |  |
+|----|----|----|----|----|
+| Method: both \| CV threshold: 10% \| Min duration: 2 points |  |  |  |  |
+| Subject | Observations | Steady Points | Steady (%) | Periods |
+| 1 | 5 | 0 | 0.00 | 0 |
+| 2 | 5 | 0 | 0.00 | 0 |
+| 3 | 5 | 0 | 0.00 | 0 |
+| Overall: 0% of data in steady-state |  |  |  |  |
 
 ### Filtering to Steady-State
 
 ``` r
+
 # Keep only steady-state observations
 ss_data <- filter_steady_state(calo, ss_combined)
 nrow(ss_data)
@@ -472,6 +496,7 @@ print(ss_stats)
 ### HTML Quality Report
 
 ``` r
+
 # Generate comprehensive quality report
 render_quality_report(
   study,
@@ -485,6 +510,7 @@ render_quality_report(
 ### Custom Templates
 
 ``` r
+
 # Create editable template
 create_quality_report_template("my_quality_template.qmd")
 
@@ -501,6 +527,7 @@ render_quality_report(
 ### Automatic Validation
 
 ``` r
+
 # Validation runs automatically by default
 results <- analyze_oxidation(
   study,
@@ -512,6 +539,7 @@ results <- analyze_oxidation(
 ### Strict Mode
 
 ``` r
+
 # Stop on validation errors
 results <- analyze_oxidation(
   study,
@@ -523,6 +551,7 @@ results <- analyze_oxidation(
 ### Accessing Validation from Results
 
 ``` r
+
 # Validation is stored in settings
 if (!is.null(results@settings$validation)) {
   val <- results@settings$validation
@@ -537,6 +566,7 @@ if (!is.null(results@settings$validation)) {
 Always validate before analysis:
 
 ``` r
+
 validation <- validate_study(study)
 if (!validation@passed) {
   # Review and address issues
@@ -548,6 +578,7 @@ if (!validation@passed) {
 ### 2. Document Threshold Decisions
 
 ``` r
+
 # Save your thresholds for reproducibility
 my_thresholds <- list(
   vo2 = list(min = 0.5, max = 5.0, unit = "L/min"),
@@ -563,6 +594,7 @@ saveRDS(my_thresholds, "study_thresholds.rds")
 ### 3. Check Steady-State
 
 ``` r
+
 # Always verify steady-state before oxidation calculations
 ss <- detect_steady_state(calo, variables = c("vo2", "vco2"))
 
@@ -576,6 +608,7 @@ if (ss_pct < 80) {
 ### 4. Generate Reports
 
 ``` r
+
 # Always generate a quality report for documentation
 render_quality_report(
   study,
@@ -588,6 +621,7 @@ render_quality_report(
 ### High RER Values (\>1.0)
 
 ``` r
+
 # Check for non-steady-state periods
 ss <- detect_steady_state(calo)
 non_steady <- calo@data[!ss$meets_duration, ]
@@ -599,6 +633,7 @@ high_rer <- calo@data |> filter(rer > 1.0)
 ### Missing Data Patterns
 
 ``` r
+
 # Investigate missing data
 plot_missing_data(calo, type = "upset")
 
@@ -611,6 +646,7 @@ missing_by_time <- calo@data |>
 ### Outlier Investigation
 
 ``` r
+
 # Get outlier details
 outliers <- validation@issues |>
   filter(grepl("outlier", check_id)) |>
@@ -625,14 +661,15 @@ calo@data |> filter(id %in% outliers)
 ## Session Info
 
 ``` r
+
 sessionInfo()
-#> R version 4.5.2 (2025-10-31)
+#> R version 4.6.2 (2026-10-29)
 #> Platform: x86_64-pc-linux-gnu
-#> Running under: Ubuntu 24.04.3 LTS
+#> Running under: Ubuntu 26.04.1 LTS
 #> 
 #> Matrix products: default
 #> BLAS:   /usr/lib/x86_64-linux-gnu/openblas-pthread/libblas.so.3 
-#> LAPACK: /usr/lib/x86_64-linux-gnu/openblas-pthread/libopenblasp-r0.3.26.so;  LAPACK version 3.12.0
+#> LAPACK: /usr/lib/x86_64-linux-gnu/openblas-pthread/libopenblasp-r0.3.32.so;  LAPACK version 3.12.0
 #> 
 #> locale:
 #>  [1] LC_CTYPE=C.UTF-8       LC_NUMERIC=C           LC_TIME=C.UTF-8       
@@ -647,21 +684,21 @@ sessionInfo()
 #> [1] stats     graphics  grDevices utils     datasets  methods   base     
 #> 
 #> other attached packages:
-#> [1] dplyr_1.1.4   oxidizr_0.1.0
+#> [1] dplyr_1.2.1   oxidizr_0.1.0
 #> 
 #> loaded via a namespace (and not attached):
-#>  [1] gtable_0.3.6       jsonlite_2.0.0     compiler_4.5.2     tidyselect_1.2.1  
-#>  [5] stringr_1.6.0      xml2_1.5.1         tidyr_1.3.2        jquerylib_0.1.4   
-#>  [9] systemfonts_1.3.1  scales_1.4.0       textshaping_1.0.4  yaml_2.3.12       
-#> [13] fastmap_1.2.0      ggplot2_4.0.1      R6_2.6.1           labeling_0.4.3    
-#> [17] patchwork_1.3.2    generics_0.1.4     warp_0.2.2         knitr_1.51        
-#> [21] htmlwidgets_1.6.4  forcats_1.0.1      tibble_3.3.0       desc_1.4.3        
-#> [25] bslib_0.9.0        pillar_1.11.1      RColorBrewer_1.1-3 rlang_1.1.6       
-#> [29] utf8_1.2.6         stringi_1.8.7      cachem_1.1.0       xfun_0.55         
-#> [33] fs_1.6.6           sass_0.4.10        S7_0.2.1           cli_3.6.5         
-#> [37] withr_3.0.2        pkgdown_2.2.0      magrittr_2.0.4     digest_0.6.39     
-#> [41] grid_4.5.2         slider_0.3.3       lifecycle_1.0.4    vctrs_0.6.5       
-#> [45] evaluate_1.0.5     glue_1.8.0         farver_2.1.2       ragg_1.5.0        
-#> [49] gt_1.2.0           rmarkdown_2.30     purrr_1.2.0        tools_4.5.2       
-#> [53] pkgconfig_2.0.3    htmltools_0.5.9
+#>  [1] gtable_0.3.6       jsonlite_2.0.0     compiler_4.6.2     tidyselect_1.2.1  
+#>  [5] stringr_1.6.0      xml2_1.6.0         tidyr_1.3.2        jquerylib_0.1.4   
+#>  [9] systemfonts_1.3.6  scales_1.4.0       textshaping_1.1.0  yaml_2.3.12       
+#> [13] fastmap_1.2.0      ggplot2_4.0.5      R6_2.6.1           labeling_0.4.3    
+#> [17] patchwork_1.3.2    generics_0.1.4     warp_0.2.3         knitr_1.52        
+#> [21] htmlwidgets_1.6.4  forcats_1.0.1      tibble_3.3.1       desc_1.4.3        
+#> [25] bslib_0.12.0       pillar_1.11.1      RColorBrewer_1.1-3 rlang_1.3.0       
+#> [29] utf8_1.2.6         stringi_1.8.9      cachem_1.1.0       xfun_0.64         
+#> [33] fs_2.1.0           sass_0.5.0         S7_1.0.1           otel_0.3.0        
+#> [37] cli_3.6.6          withr_3.0.3        pkgdown_2.2.1      magrittr_2.0.5    
+#> [41] digest_0.6.39      grid_4.6.2         slider_0.3.3       lifecycle_1.0.5   
+#> [45] vctrs_0.7.4        evaluate_1.0.5     glue_1.8.1         farver_2.1.2      
+#> [49] ragg_1.6.0         gt_1.4.0           purrr_1.3.0        rmarkdown_2.32    
+#> [53] tools_4.6.2        pkgconfig_2.0.3    htmltools_0.5.9
 ```

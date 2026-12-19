@@ -13,7 +13,8 @@ analyze_oxidation(
   control_protocol = NULL,
   validate = TRUE,
   strict = FALSE,
-  validation_thresholds = NULL
+  validation_thresholds = NULL,
+  exercise_duration = 120
 )
 ```
 
@@ -52,6 +53,11 @@ analyze_oxidation(
 - validation_thresholds:
 
   Optional custom thresholds list (see calorimetry_thresholds)
+
+- exercise_duration:
+
+  Exercise duration in minutes, used for the sweat loss and the protein
+  oxidation rate (default: 120)
 
 ## Value
 

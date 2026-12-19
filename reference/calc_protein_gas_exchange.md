@@ -7,8 +7,8 @@ Calculate the VO2 and VCO2 attributable to protein oxidation.
 ``` r
 calc_protein_gas_exchange(
   protein_ox,
-  vo2_factor = 1.0075,
-  vco2_factor = 0.8443
+  vo2_factor = stoich_coefficients$protein_vo2,
+  vco2_factor = stoich_coefficients$protein_vco2
 )
 ```
 
@@ -20,13 +20,15 @@ calc_protein_gas_exchange(
 
 - vo2_factor:
 
-  VO2 per gram protein (default: 1.0075 L/g, derived from Institute of
-  Medicine, 2005, as presented in Telmosse, 2022)
+  L O2 used per g protein (default: `stoich_coefficients$protein_vo2`,
+  1.0103 L/g: 19.68 kJ/g divided by 19.48 kJ/L O2, Livesey & Elia, 1988,
+  Table 6)
 
 - vco2_factor:
 
-  VCO2 per gram protein (default: 0.8443 L/g, derived from Institute of
-  Medicine, 2005, as presented in Telmosse, 2022)
+  L CO2 produced per g protein (default:
+  `stoich_coefficients$protein_vco2`, 0.8436 L/g: vo2_factor times RQ
+  0.835)
 
 ## Value
 

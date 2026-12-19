@@ -7,7 +7,11 @@ methods), and energy contributions.
 ## Usage
 
 ``` r
-tar_oxidation_analysis(cleaned_data, exercise_duration = 120)
+tar_oxidation_analysis(
+  cleaned_data,
+  exercise_duration = 120,
+  baseline_water_ml = 2000
+)
 ```
 
 ## Arguments
@@ -20,6 +24,11 @@ tar_oxidation_analysis(cleaned_data, exercise_duration = 120)
 - exercise_duration:
 
   Duration of exercise in minutes (default: 120)
+
+- baseline_water_ml:
+
+  Water intake (mL) not recorded in `water_ingested`, added to the fluid
+  balance (default: 2000, the study protocol)
 
 ## Value
 

@@ -49,6 +49,7 @@ For those who want to get started immediately, here’s the minimal
 workflow:
 
 ``` r
+
 library(oxidizr)
 
 # 1. Create or import data
@@ -73,18 +74,19 @@ render_oxidation_report(results)
 The `oxidizr` package uses S7 classes to organize different types of
 data. The primary data types are:
 
-| Class             | Purpose                           | Required Data                   |
-|-------------------|-----------------------------------|---------------------------------|
-| `CalorimetryData` | Indirect calorimetry measurements | VO₂, VCO₂, subject ID, time     |
-| `IsotopeData`     | ¹³C isotope enrichment data       | R_exp, R_exo, R_ref             |
-| `UreaData`        | Nitrogen excretion data           | Sweat/urine urea concentrations |
-| `EnvironmentData` | Environmental conditions          | Temperature, humidity           |
-| `SubjectData`     | Participant characteristics       | Body mass, VO₂max               |
-| `OxidationStudy`  | Container for all study data      | CalorimetryData (required)      |
+| Class | Purpose | Required Data |
+|----|----|----|
+| `CalorimetryData` | Indirect calorimetry measurements | VO₂, VCO₂, subject ID, time |
+| `IsotopeData` | ¹³C isotope enrichment data | R_exp, R_exo, R_ref |
+| `UreaData` | Nitrogen excretion data | Sweat/urine urea concentrations |
+| `EnvironmentData` | Environmental conditions | Temperature, humidity |
+| `SubjectData` | Participant characteristics | Body mass, VO₂max |
+| `OxidationStudy` | Container for all study data | CalorimetryData (required) |
 
 ### From Data Frames
 
 ``` r
+
 library(oxidizr)
 library(dplyr)
 
@@ -116,6 +118,7 @@ print(calo)
 ### From Files
 
 ``` r
+
 # From CSV
 calo <- read_cosmed_csv("path/to/calorimetry.csv")
 
@@ -129,6 +132,7 @@ calo <- read_parvo("path/to/parvo_export.txt")
 ### Creating a Complete Study
 
 ``` r
+
 # For this example, we'll create a study with just calorimetry data
 study <- oxidation_study(calorimetry = calo)
 
@@ -152,6 +156,7 @@ results. The `oxidizr` validation system checks:
 The package includes literature-based thresholds for common variables:
 
 ``` r
+
 # View calorimetry thresholds
 str(calorimetry_thresholds)
 #> List of 6
@@ -199,6 +204,7 @@ str(calorimetry_thresholds)
 ### Running Validation
 
 ``` r
+
 # Validate the complete study
 validation <- validate_study(study, verbose = TRUE)
 
@@ -211,6 +217,7 @@ print(validation)
 The `ValidationResult` object contains:
 
 ``` r
+
 # Summary of issues by category
 summary(validation)
 #> # A tibble: 1 × 5
@@ -238,6 +245,7 @@ get_data(validation, what = "recommendations")
 ### Visualizing Data Quality
 
 ``` r
+
 # Multi-panel quality dashboard
 if (nrow(validation@issues) > 0) {
   plot_data_quality(validation)
@@ -247,6 +255,7 @@ if (nrow(validation@issues) > 0) {
 ![](analysis-pipeline_files/figure-html/quality-plots-1.png)
 
 ``` r
+
 # Missing data heatmap
 plot_missing_data(calo, type = "bar")
 ```
@@ -258,6 +267,7 @@ plot_missing_data(calo, type = "bar")
 You can customize validation thresholds for your specific population:
 
 ``` r
+
 # Custom thresholds for high-intensity exercise
 custom_thresholds <- list(
   vo2 = list(min = 1.0, max = 7.0, typical_min = 2.0, typical_max = 6.0),
@@ -281,6 +291,7 @@ Based on Robergs et al. (2010), this method identifies periods where CV
 falls below a threshold:
 
 ``` r
+
 # Detect steady-state using CV method
 ss_cv <- detect_steady_state_cv(
   calo,
@@ -307,6 +318,7 @@ head(ss_cv)
 This method uses rolling variance to detect stable periods:
 
 ``` r
+
 # Detect using variance method
 ss_var <- detect_steady_state_variance(
   calo,
@@ -320,6 +332,7 @@ ss_var <- detect_steady_state_variance(
 For robustness, combine both methods:
 
 ``` r
+
 # Combined detection on both VO2 and VCO2
 ss_result <- detect_steady_state(
   calo,
@@ -334,20 +347,21 @@ ss_result <- detect_steady_state(
 tbl_steady_state(ss_result)
 ```
 
-| Steady-State Detection Summary                              |              |               |            |         |
-|-------------------------------------------------------------|--------------|---------------|------------|---------|
-| Method: both \| CV threshold: 10% \| Min duration: 2 points |              |               |            |         |
-| Subject                                                     | Observations | Steady Points | Steady (%) | Periods |
-| 1                                                           | 128          | 0             | 0.00       | 0       |
-| 2                                                           | 128          | 0             | 0.00       | 0       |
-| 3                                                           | 128          | 0             | 0.00       | 0       |
-| 4                                                           | 128          | 0             | 0.00       | 0       |
-| 5                                                           | 128          | 0             | 0.00       | 0       |
-| Overall: 0% of data in steady-state                         |              |               |            |         |
+| Steady-State Detection Summary |  |  |  |  |
+|----|----|----|----|----|
+| Method: both \| CV threshold: 10% \| Min duration: 2 points |  |  |  |  |
+| Subject | Observations | Steady Points | Steady (%) | Periods |
+| 1 | 128 | 0 | 0.00 | 0 |
+| 2 | 128 | 0 | 0.00 | 0 |
+| 3 | 128 | 0 | 0.00 | 0 |
+| 4 | 128 | 0 | 0.00 | 0 |
+| 5 | 128 | 0 | 0.00 | 0 |
+| Overall: 0% of data in steady-state |  |  |  |  |
 
 ### Visualizing Steady-State
 
 ``` r
+
 plot_steady_state(ss_result)
 ```
 
@@ -356,6 +370,7 @@ plot_steady_state(ss_result)
 ### Filtering to Steady-State Data
 
 ``` r
+
 # Get only steady-state observations
 ss_data <- filter_steady_state(calo, ss_result)
 
@@ -374,6 +389,7 @@ print(ss_stats)
 Often you’ll want to analyze only a specific portion of the exercise:
 
 ``` r
+
 # Filter to specific time range (e.g., last hour of exercise)
 calo_filtered <- filter_time_range(calo, time_range = c(60, 120))
 
@@ -387,6 +403,7 @@ range(calo_filtered@data$time)
 Aggregate data by time point across subjects:
 
 ``` r
+
 # Aggregate to mean values per time point
 calo_agg <- aggregate_calorimetry(calo)
 
@@ -409,6 +426,7 @@ head(calo_agg@data)
 Calculate carbohydrate and fat oxidation using stoichiometric equations:
 
 ``` r
+
 # Calculate substrate oxidation
 oxidation <- calc_substrate_oxidation(calo)
 
@@ -419,15 +437,15 @@ oxidation |>
 #> # A tibble: 10 × 5
 #>       id  time cho_total fat_total   rer
 #>    <int> <dbl>     <dbl>     <dbl> <dbl>
-#>  1     1    30      1.86    0.652  0.859
+#>  1     1    30      1.86    0.653  0.859
 #>  2     1    60      2.50    0.272  0.934
 #>  3     1    90      2.67    0.280  0.936
-#>  4     1   120      1.71    0.654  0.853
-#>  5     1    30      1.47    0.727  0.834
+#>  4     1   120      1.71    0.655  0.853
+#>  5     1    30      1.47    0.728  0.834
 #>  6     1    60      2.72    0.226  0.947
-#>  7     1    90      1.23    0.897  0.808
+#>  7     1    90      1.23    0.898  0.808
 #>  8     1   120      3.27    0.0214 0.995
-#>  9     2    30      1.19    0.949  0.802
+#>  9     2    30      1.19    0.950  0.802
 #> 10     2    60      2.82    0.192  0.955
 ```
 
@@ -436,6 +454,7 @@ oxidation |>
 Convert oxidation rates to energy yield:
 
 ``` r
+
 # Calculate energy yield (kcal/min)
 energy <- calc_energy_yield(oxidation)
 
@@ -448,12 +467,12 @@ energy |>
 #> # A tibble: 6 × 5
 #>      id  time e_total pct_cho_total pct_fat
 #>   <int> <dbl>   <dbl>         <dbl>   <dbl>
-#> 1     1    30    13.1          53.0    47.0
+#> 1     1    30    13.1          52.9    47.1
 #> 2     1    60    11.9          78.4    21.6
-#> 3     1    90    12.6          79.0    21.0
+#> 3     1    90    12.6          78.9    21.1
 #> 4     1   120    12.5          50.7    49.3
 #> 5     1    30    12.3          44.3    55.7
-#> 6     1    60    12.2          82.6    17.4
+#> 6     1    60    12.2          82.5    17.5
 ```
 
 ### Complete Analysis with analyze_oxidation()
@@ -463,6 +482,7 @@ The
 function performs the complete workflow:
 
 ``` r
+
 # Complete analysis (validation + computation)
 results <- analyze_oxidation(
   study,
@@ -479,17 +499,18 @@ print(results)
 ### Accessing Results
 
 ``` r
+
 # Get oxidation rates
 rates <- get_data(results, what = "rates")
 head(rates)
 #> # A tibble: 6 × 10
 #>      id  time protocol  cho_total fat_total protein_ox   rer rer_np vo2_lmin
 #>   <int> <dbl> <chr>         <dbl>     <dbl>      <dbl> <dbl>  <dbl>    <dbl>
-#> 1     1    30 Control        1.86     0.652          0 0.859  0.859     2.71
+#> 1     1    30 Control        1.86     0.653          0 0.859  0.859     2.71
 #> 2     1    60 Control        2.50     0.272          0 0.934  0.934     2.42
 #> 3     1    90 Control        2.67     0.280          0 0.936  0.936     2.55
-#> 4     1   120 Control        1.71     0.654          0 0.853  0.853     2.59
-#> 5     1    30 Treatment      1.47     0.727          0 0.834  0.834     2.56
+#> 4     1   120 Control        1.71     0.655          0 0.853  0.853     2.59
+#> 5     1    30 Treatment      1.47     0.728          0 0.834  0.834     2.56
 #> 6     1    60 Treatment      2.72     0.226          0 0.947  0.947     2.48
 #> # ℹ 1 more variable: vco2_lmin <dbl>
 
@@ -499,11 +520,11 @@ head(energy_df)
 #> # A tibble: 6 × 17
 #>      id  time protocol  cho_total fat_total protein_ox   rer rer_np vo2_lmin
 #>   <int> <dbl> <chr>         <dbl>     <dbl>      <dbl> <dbl>  <dbl>    <dbl>
-#> 1     1    30 Control        1.86     0.652          0 0.859  0.859     2.71
+#> 1     1    30 Control        1.86     0.653          0 0.859  0.859     2.71
 #> 2     1    60 Control        2.50     0.272          0 0.934  0.934     2.42
 #> 3     1    90 Control        2.67     0.280          0 0.936  0.936     2.55
-#> 4     1   120 Control        1.71     0.654          0 0.853  0.853     2.59
-#> 5     1    30 Treatment      1.47     0.727          0 0.834  0.834     2.56
+#> 4     1   120 Control        1.71     0.655          0 0.853  0.853     2.59
+#> 5     1    30 Treatment      1.47     0.728          0 0.834  0.834     2.56
 #> 6     1    60 Treatment      2.72     0.226          0 0.947  0.947     2.48
 #> # ℹ 8 more variables: vco2_lmin <dbl>, e_cho_total <dbl>, e_fat <dbl>,
 #> #   e_protein <dbl>, e_total <dbl>, pct_cho_total <dbl>, pct_fat <dbl>,
@@ -514,8 +535,8 @@ summary(results, by = "protocol")
 #> # A tibble: 2 × 6
 #>   protocol  cho_total_mean cho_total_sd fat_total_mean fat_total_sd     n
 #>   <chr>              <dbl>        <dbl>          <dbl>        <dbl> <int>
-#> 1 Control             2.36        0.866          0.421        0.340    20
-#> 2 Treatment           2.62        0.712          0.288        0.278    20
+#> 1 Control             2.36        0.867          0.421        0.340    20
+#> 2 Treatment           2.62        0.713          0.288        0.279    20
 ```
 
 ------------------------------------------------------------------------
@@ -527,6 +548,7 @@ summary(results, by = "protocol")
 #### Time Course Plots
 
 ``` r
+
 # Oxidation time course by protocol
 plot_oxidation_timecourse(results, substrate = "all", by = "protocol")
 ```
@@ -534,6 +556,7 @@ plot_oxidation_timecourse(results, substrate = "all", by = "protocol")
 ![](analysis-pipeline_files/figure-html/plot-timecourse-1.png)
 
 ``` r
+
 # RER time course
 plot_rer_timecourse(results, by = "protocol")
 ```
@@ -543,6 +566,7 @@ plot_rer_timecourse(results, by = "protocol")
 #### Energy Contributions
 
 ``` r
+
 # Stacked bar chart of energy contributions
 plot_energy_contribution(results, by = "protocol")
 ```
@@ -554,6 +578,7 @@ plot_energy_contribution(results, by = "protocol")
 #### Oxidation Summary
 
 ``` r
+
 tbl_oxidation_summary(results, by = "protocol")
 ```
 
@@ -565,17 +590,19 @@ tbl_oxidation_summary(results, by = "protocol")
 #### Energy Contributions
 
 ``` r
+
 tbl_energy_contribution(results, by = "protocol")
 ```
 
-| **protocol** | **n** | CHO (kcal/min) | Fat (kcal/min) | Protein (kcal/min) | Total (kcal/min) | CHO (%)     | Fat (%)     | Protein (%) |
-|--------------|-------|----------------|----------------|--------------------|------------------|-------------|-------------|-------------|
-| Control      | 20    | 8.8 ± 3.2      | 4.0 ± 3.2      | 0.0 ± 0.0          | 12.7 ± 0.9       | 68.9 ± 24.0 | 31.1 ± 24.0 | 0.0 ± 0.0   |
-| Treatment    | 20    | 9.7 ± 2.7      | 2.7 ± 2.6      | 0.0 ± 0.0          | 12.5 ± 0.7       | 78.3 ± 20.8 | 21.7 ± 20.8 | 0.0 ± 0.0   |
+| **protocol** | **n** | CHO (kcal/min) | Fat (kcal/min) | Protein (kcal/min) | Total (kcal/min) | CHO (%) | Fat (%) | Protein (%) |
+|----|----|----|----|----|----|----|----|----|
+| Control | 20 | 8.8 ± 3.2 | 4.0 ± 3.2 | 0.0 ± 0.0 | 12.8 ± 0.9 | 68.9 ± 24.0 | 31.1 ± 24.0 | 0.0 ± 0.0 |
+| Treatment | 20 | 9.7 ± 2.7 | 2.7 ± 2.6 | 0.0 ± 0.0 | 12.5 ± 0.7 | 78.3 ± 20.8 | 21.7 ± 20.8 | 0.0 ± 0.0 |
 
 #### Data Completeness
 
 ``` r
+
 tbl_data_completeness(calo, by = "variable")
 ```
 
@@ -594,6 +621,7 @@ tbl_data_completeness(calo, by = "variable")
 Generate a comprehensive data quality report:
 
 ``` r
+
 # Generate HTML quality report
 render_quality_report(
   study,
@@ -608,6 +636,7 @@ render_quality_report(
 Generate a complete analysis report:
 
 ``` r
+
 # Generate HTML analysis report
 render_oxidation_report(
   results,
@@ -625,6 +654,7 @@ render_oxidation_report(
 Here’s a complete end-to-end example:
 
 ``` r
+
 library(oxidizr)
 
 # ============================================
@@ -721,6 +751,7 @@ ggsave(
 ### 1. Always Validate First
 
 ``` r
+
 # Run validation before any analysis
 validation <- validate_study(study)
 if (!validation@passed) {
@@ -733,6 +764,7 @@ if (!validation@passed) {
 ### 2. Check Steady-State
 
 ``` r
+
 # Verify data is in steady-state before oxidation calculations
 ss <- detect_steady_state(calo, variables = c("vo2", "vco2"))
 tbl_steady_state(ss)  # Review % in steady-state
@@ -741,6 +773,7 @@ tbl_steady_state(ss)  # Review % in steady-state
 ### 3. Document Your Thresholds
 
 ``` r
+
 # Save custom thresholds for reproducibility
 my_thresholds <- list(
   vo2 = list(min = 0.5, max = 5.0),
@@ -754,6 +787,7 @@ saveRDS(my_thresholds, "analysis_thresholds.rds")
 Consider using the `targets` package for reproducible pipelines:
 
 ``` r
+
 # See vignette("targets-workflow") for details
 library(targets)
 tar_make()
@@ -766,26 +800,27 @@ tar_make()
 The `oxidizr` pipeline provides a complete, validated workflow for
 substrate oxidation analysis:
 
-| Stage        | Key Functions                                                                                                                                                                                      | Output                |
-|--------------|----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|-----------------------|
-| Import       | [`CalorimetryData()`](https://jotremblay.github.io/oxidizr/reference/CalorimetryData.md), `read_*()`                                                                                               | S7 data objects       |
-| Validation   | [`validate_study()`](https://jotremblay.github.io/oxidizr/reference/validate_study.md), [`validate_calorimetry()`](https://jotremblay.github.io/oxidizr/reference/validate_calorimetry.md)         | `ValidationResult`    |
-| Steady-State | [`detect_steady_state()`](https://jotremblay.github.io/oxidizr/reference/detect_steady_state.md)                                                                                                   | Filtered data         |
-| Processing   | [`filter_time_range()`](https://jotremblay.github.io/oxidizr/reference/filter_time_range.md), [`aggregate_calorimetry()`](https://jotremblay.github.io/oxidizr/reference/aggregate_calorimetry.md) | Processed data        |
-| Computation  | [`analyze_oxidation()`](https://jotremblay.github.io/oxidizr/reference/analyze_oxidation.md), `calc_*()`                                                                                           | `OxidationResults`    |
-| Reporting    | `plot_*()`, `tbl_*()`, `render_*_report()`                                                                                                                                                         | Figures, tables, HTML |
+| Stage | Key Functions | Output |
+|----|----|----|
+| Import | [`CalorimetryData()`](https://jotremblay.github.io/oxidizr/reference/CalorimetryData.md), `read_*()` | S7 data objects |
+| Validation | [`validate_study()`](https://jotremblay.github.io/oxidizr/reference/validate_study.md), [`validate_calorimetry()`](https://jotremblay.github.io/oxidizr/reference/validate_calorimetry.md) | `ValidationResult` |
+| Steady-State | [`detect_steady_state()`](https://jotremblay.github.io/oxidizr/reference/detect_steady_state.md) | Filtered data |
+| Processing | [`filter_time_range()`](https://jotremblay.github.io/oxidizr/reference/filter_time_range.md), [`aggregate_calorimetry()`](https://jotremblay.github.io/oxidizr/reference/aggregate_calorimetry.md) | Processed data |
+| Computation | [`analyze_oxidation()`](https://jotremblay.github.io/oxidizr/reference/analyze_oxidation.md), `calc_*()` | `OxidationResults` |
+| Reporting | `plot_*()`, `tbl_*()`, `render_*_report()` | Figures, tables, HTML |
 
 ## Session Info
 
 ``` r
+
 sessionInfo()
-#> R version 4.5.2 (2025-10-31)
+#> R version 4.6.2 (2026-10-29)
 #> Platform: x86_64-pc-linux-gnu
-#> Running under: Ubuntu 24.04.3 LTS
+#> Running under: Ubuntu 26.04.1 LTS
 #> 
 #> Matrix products: default
 #> BLAS:   /usr/lib/x86_64-linux-gnu/openblas-pthread/libblas.so.3 
-#> LAPACK: /usr/lib/x86_64-linux-gnu/openblas-pthread/libopenblasp-r0.3.26.so;  LAPACK version 3.12.0
+#> LAPACK: /usr/lib/x86_64-linux-gnu/openblas-pthread/libopenblasp-r0.3.32.so;  LAPACK version 3.12.0
 #> 
 #> locale:
 #>  [1] LC_CTYPE=C.UTF-8       LC_NUMERIC=C           LC_TIME=C.UTF-8       
@@ -800,22 +835,22 @@ sessionInfo()
 #> [1] stats     graphics  grDevices utils     datasets  methods   base     
 #> 
 #> other attached packages:
-#> [1] dplyr_1.1.4   oxidizr_0.1.0
+#> [1] dplyr_1.2.1   oxidizr_0.1.0
 #> 
 #> loaded via a namespace (and not attached):
-#>  [1] gt_1.2.0           sass_0.4.10        utf8_1.2.6         generics_0.1.4    
-#>  [5] tidyr_1.3.2        xml2_1.5.1         stringi_1.8.7      digest_0.6.39     
-#>  [9] magrittr_2.0.4     evaluate_1.0.5     grid_4.5.2         RColorBrewer_1.1-3
-#> [13] fastmap_1.2.0      jsonlite_2.0.0     slider_0.3.3       purrr_1.2.0       
-#> [17] scales_1.4.0       textshaping_1.0.4  jquerylib_0.1.4    cli_3.6.5         
-#> [21] rlang_1.1.6        litedown_0.9       commonmark_2.0.0   withr_3.0.2       
-#> [25] cachem_1.1.0       yaml_2.3.12        tools_4.5.2        ggplot2_4.0.1     
-#> [29] forcats_1.0.1      vctrs_0.6.5        R6_2.6.1           lifecycle_1.0.4   
-#> [33] stringr_1.6.0      fs_1.6.6           htmlwidgets_1.6.4  ragg_1.5.0        
-#> [37] pkgconfig_2.0.3    desc_1.4.3         warp_0.2.2         pkgdown_2.2.0     
-#> [41] pillar_1.11.1      bslib_0.9.0        gtable_0.3.6       glue_1.8.0        
-#> [45] systemfonts_1.3.1  xfun_0.55          tibble_3.3.0       tidyselect_1.2.1  
-#> [49] knitr_1.51         farver_2.1.2       htmltools_0.5.9    patchwork_1.3.2   
-#> [53] rmarkdown_2.30     labeling_0.4.3     compiler_4.5.2     S7_0.2.1          
-#> [57] markdown_2.0
+#>  [1] gt_1.4.0           sass_0.5.0         utf8_1.2.6         generics_0.1.4    
+#>  [5] tidyr_1.3.2        xml2_1.6.0         stringi_1.8.9      digest_0.6.39     
+#>  [9] magrittr_2.0.5     evaluate_1.0.5     grid_4.6.2         RColorBrewer_1.1-3
+#> [13] fastmap_1.2.0      jsonlite_2.0.0     slider_0.3.3       purrr_1.3.0       
+#> [17] scales_1.4.0       textshaping_1.1.0  jquerylib_0.1.4    cli_3.6.6         
+#> [21] rlang_1.3.0        litedown_1.1       withr_3.0.3        cachem_1.1.0      
+#> [25] yaml_2.3.12        otel_0.3.0         tools_4.6.2        ggplot2_4.0.5     
+#> [29] forcats_1.0.1      vctrs_0.7.4        R6_2.6.1           lifecycle_1.0.5   
+#> [33] stringr_1.6.0      fs_2.1.0           htmlwidgets_1.6.4  ragg_1.6.0        
+#> [37] pkgconfig_2.0.3    desc_1.4.3         warp_0.2.3         pkgdown_2.2.1     
+#> [41] pillar_1.11.1      bslib_0.12.0       gtable_0.3.6       glue_1.8.1        
+#> [45] systemfonts_1.3.6  xfun_0.64          tibble_3.3.1       tidyselect_1.2.1  
+#> [49] knitr_1.52         farver_2.1.2       htmltools_0.5.9    patchwork_1.3.2   
+#> [53] rmarkdown_2.32     labeling_0.4.3     compiler_4.6.2     S7_1.0.1          
+#> [57] markdown_2.1
 ```

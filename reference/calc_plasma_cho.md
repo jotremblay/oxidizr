@@ -5,7 +5,12 @@ Calculate plasma-derived carbohydrate oxidation using Rpla enrichment.
 ## Usage
 
 ``` r
-calc_plasma_cho(calo, isotopes, rref, co2_cho_ratio = 0.747)
+calc_plasma_cho(
+  calo,
+  isotopes,
+  rref,
+  co2_cho_ratio = stoich_coefficients$co2_cho_ratio
+)
 ```
 
 ## Arguments
@@ -24,7 +29,8 @@ calc_plasma_cho(calo, isotopes, rref, co2_cho_ratio = 0.747)
 
 - co2_cho_ratio:
 
-  CO2/CHO ratio (default: 0.747)
+  L CO2 produced per g glucose oxidized (default:
+  `stoich_coefficients$co2_cho_ratio`, 0.7465 L/g)
 
 ## Value
 
@@ -32,8 +38,8 @@ A tibble with plasma CHO oxidation rates
 
 ## Details
 
-CHOpla = VCO2 \* ((Rexp - Rref) / (Rpla - Rref)) / 0.747
+CHOpla = VCO2 \* ((Rexp - Rref) / (Rpla - Rref)) / k
 
-This represents total CHO oxidation from plasma glucose pool. The 0.747
-L CO2 per gram CHO oxidized factor is based on Péronnet & Massicotte
-(1991) and presented in Telmosse (2022).
+This represents total CHO oxidation from plasma glucose pool. k is the L
+CO2 produced per g glucose (see
+[`calc_exogenous_cho()`](https://jotremblay.github.io/oxidizr/reference/calc_exogenous_cho.md)).

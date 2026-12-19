@@ -90,6 +90,8 @@ Functions for calculating substrate oxidation rates
   : Calculate Reference Enrichment (Rref)
 - [`stoich_coefficients`](https://jotremblay.github.io/oxidizr/reference/stoich_coefficients.md)
   : Stoichiometric coefficients
+- [`gas_yield()`](https://jotremblay.github.io/oxidizr/reference/gas_yield.md)
+  : Gas Exchange per Gram of Substrate
 
 ## Protein Calculations
 

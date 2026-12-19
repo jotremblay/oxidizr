@@ -11,3 +11,5 @@
   Pipeline](https://jotremblay.github.io/oxidizr/articles/analysis-pipeline.md):
 - [Data Validation & Quality
   Control](https://jotremblay.github.io/oxidizr/articles/data-quality.md):
+- [Stoichiometry of Substrate
+  Oxidation](https://jotremblay.github.io/oxidizr/articles/stoichiometry.md):

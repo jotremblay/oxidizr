@@ -44,20 +44,28 @@ A tibble with CHO and fat oxidation rates (g/min)
 
 ## Details
 
-Uses equations commonly attributed to Jequier et al. and Frayn, with
-specific coefficients parameterized as presented in Telmosse (2022):
+The coefficients come from
+[stoich_coefficients](https://jotremblay.github.io/oxidizr/reference/stoich_coefficients.md),
+which solves the balanced oxidation reactions of glucose and a
+triacylglycerol (Telmosse, 2022; see
+[`vignette("stoichiometry")`](https://jotremblay.github.io/oxidizr/articles/stoichiometry.md)).
+With the default coefficients:
 
-Non-protein calculations:
+Non-protein gas exchange:
 
-- VO2np = VO2 - (protein_ox \* 1.0075)
+- VO2np = VO2 - protein_ox \* 1.0103
 
-- VCO2np = VCO2 - (protein_ox \* 0.8443)
+- VCO2np = VCO2 - protein_ox \* 0.8436
 
 Substrate oxidation:
 
-- CHO (g/min) = 4.618 \* VCO2np - 3.279 \* VO2np
+- CHO (g/min) = 4.6211 \* VCO2np - 3.2815 \* VO2np
 
-- Fat (g/min) = -1.712 \* VCO2np + 1.712 \* VO2np
+- Fat (g/min) = 1.7137 \* VO2np - 1.7137 \* VCO2np
+
+If `protein_ox` is a data frame, it is joined by the ID column, and also
+by the protocol column when both tables have it. Each calorimetry row
+must match at most one protein row.
 
 ### NA Handling Strategies
 

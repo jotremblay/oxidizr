@@ -6,7 +6,12 @@ Calculate the rate of exogenous (ingested) carbohydrate oxidation using
 ## Usage
 
 ``` r
-calc_exogenous_cho(calo, isotopes, rref, co2_cho_ratio = 0.747)
+calc_exogenous_cho(
+  calo,
+  isotopes,
+  rref,
+  co2_cho_ratio = stoich_coefficients$co2_cho_ratio
+)
 ```
 
 ## Arguments
@@ -25,7 +30,8 @@ calc_exogenous_cho(calo, isotopes, rref, co2_cho_ratio = 0.747)
 
 - co2_cho_ratio:
 
-  CO2/CHO conversion ratio (default: 0.747)
+  L CO2 produced per g glucose oxidized (default:
+  `stoich_coefficients$co2_cho_ratio`, 0.7465 L/g)
 
 ## Value
 
@@ -34,15 +40,23 @@ A tibble with exogenous CHO oxidation rates (g/min)
 ## Details
 
 The calculation uses the formula: CHOexo = VCO2 \* ((Rexp - Rref) /
-(Rexo - Rref)) / 0.747
+(Rexo - Rref)) / k
 
 Where:
 
 - Rexp = 13C enrichment of expired CO2
 
-- Rref = baseline 13C enrichment (from placebo)
+- Rref = background 13C enrichment of expired CO2, from the control
+  trial
 
-- Rexo = 13C enrichment of ingested substrate
+- Rexo = 13C enrichment of the ingested substrate
 
-- 0.747 = L CO2 per gram CHO oxidized (Péronnet & Massicotte, 1991;
-  Telmosse, 2022)
+- k = L CO2 per g glucose oxidized, from the glucose reaction C6H12O6 +
+  6 O2 -\> 6 CO2 + 6 H2O: 6 x 22.414 / 180.16 = 0.7465
+
+This is the Mosora equation, from a 13C mass balance on expired CO2
+(Telmosse, 2022, pp. 66-68). Telmosse uses k = 0.747 (6 x 22.4 / 180).
+Taking Rref from an exercise trial without exogenous glucose limits the
+overestimation caused by the rise of background enrichment during
+exercise (Telmosse, 2022, pp. 70-71). See
+[`vignette("stoichiometry")`](https://jotremblay.github.io/oxidizr/articles/stoichiometry.md).
