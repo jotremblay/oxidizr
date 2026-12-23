@@ -63,6 +63,18 @@ tbl_oxidation_summary(results, by = "protocol")
 render_oxidation_report(results, output_file = "my_analysis.html")
 ```
 
+## App
+
+To analyze a study in the browser, without writing code:
+
+```r
+run_app()
+```
+
+Load a CSV or Excel file with one row for each subject and time point, or open
+the example study. The app exports the results, the figures and the R script of
+the analysis.
+
 ## Key Functions
 
 ### Data Import

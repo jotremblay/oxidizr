@@ -51,6 +51,7 @@ reference:
       - oxidation_study
       - analyze_oxidation
       - example_study
+      - run_app
 
   - title: "Data Validation"
     desc: "Functions for validating data quality"
