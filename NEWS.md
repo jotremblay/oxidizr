@@ -5,6 +5,9 @@
   with "Join columns in `x` must be present in the data" for
   `OxidationStudy(calorimetry = calo)`, and `print()` works for
   `CalorimetryData` without a protocol column.
+* `analyze_oxidation()`, `calc_exogenous_cho()` and `calc_fexo()` accept a
+  study with one condition and no protocol column, when the `rexo` table of
+  `IsotopeData` has one row.
 
 # oxidizr 0.2.0
 
