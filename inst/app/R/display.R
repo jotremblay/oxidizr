@@ -13,6 +13,7 @@ series <- data.frame(
 ink <- "#090909"
 muted <- "#4a4a47"
 paper <- "#fcfaf5"
+no_rates <- "No rates to show. The values are missing or outside the time used."
 
 # The results as one table, with the control trial first
 values_table <- function(results, control = NULL) {
@@ -54,7 +55,7 @@ rates_long <- function(df, vars, error = "sd", subject = NULL) {
   }
   long <- do.call(rbind, lapply(vars, \(v) {
     x <- get(v)
-    data.frame(protocol = s$protocol, time = s$time, series = v, value = x[[1]], error = x[[2]])
+    data.frame(protocol = s$protocol, time = s$time, series = rep(v, nrow(s)), value = x[[1]], error = x[[2]])
   }))
   long <- long[is.finite(long$value), ]
   # Liver and muscle take the place of endogenous in a trial where they are known at all times
@@ -97,6 +98,12 @@ wrap_name <- function(x, width) {
 
 # `width` in pixels: keeps room for the series names right of the last point
 plot_rates <- function(long, family = "", background = "white", ncol = NULL, width = 864) {
+  if (!nrow(long)) { # for example a subject without VO2
+    return(ggplot2::ggplot() +
+      ggplot2::annotate("text", 0, 0, label = wrap_name(no_rates, 36), color = ink, size = 3.9, family = family) +
+      ggplot2::theme_void(base_family = family) +
+      ggplot2::theme(plot.background = ggplot2::element_rect(fill = background, color = NA)))
+  }
   panel <- (width - 60) / (ncol %||% ggplot2::wrap_dims(length(unique(long$protocol)))[2]) - 37
   room <- 104 / max(panel - 104, 100)
   times <- sort(unique(long$time))
@@ -261,6 +268,7 @@ html_table <- function(header, rows, class = NULL) {
 # `vars`: names are the columns of df, values are the row labels
 summary_ui <- function(df, vars, error = "sd", digits = 2) {
   vars <- vars[vapply(names(vars), \(v) any(is.finite(df[[v]])), logical(1))]
+  if (!length(vars)) return(htmltools::p(class = "hint", no_rates))
   s <- summarize_oxidation(df, vars = names(vars), by = "protocol")
   cell <- function(v) {
     m <- s[[paste0(v, "_mean")]]

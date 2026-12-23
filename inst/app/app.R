@@ -418,9 +418,11 @@ server <- function(input, output, session) {
   }, long = "cho_exo" %in% shown()))
   output$rates_plot <- renderPlot(
     plot_rates(long(), text_font, paper, ncol = if (narrow()) 1, width = width("rates_plot")),
-    res = 96, height = \() if (narrow()) 280 * panels() else if (panels() > 3) 640 else 380,
-    alt = reactive(paste("Oxidation rate over time in g/min for", paste(series[shown(), "label"], collapse = ", "),
-                         "by protocol. The table below gives the values."))
+    res = 96, height = \() if (narrow()) 280 * max(1, panels()) else if (panels() > 3) 640 else 380,
+    alt = reactive(if (!length(shown())) no_rates else {
+      paste("Oxidation rate over time in g/min for", paste(series[shown(), "label"], collapse = ", "),
+            "by protocol. The table below gives the values.")
+    })
   )
   output$rates_tip <- renderUI({
     hover <- req(input$rates_hover)
@@ -439,6 +441,7 @@ server <- function(input, output, session) {
   })
   output$rates_table <- renderUI({
     df <- if (is.null(subject())) values() else values()[as.character(values()$id) == subject(), ]
+    if (!nrow(df)) return(hint(no_rates))
     span <- range(df$time)
     tagList(
       h2(if (span[1] == span[2]) paste("At", span[1], "min") else sprintf("Mean from %g to %g min", span[1], span[2])),

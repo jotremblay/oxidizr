@@ -287,6 +287,31 @@ test_that("settings are kept, and protein problems are explained", {
   })
 })
 
+test_that("a subject without rates gives a message, not an error", {
+  path <- tempfile(fileext = ".csv")
+  on.exit(unlink(path))
+  d <- utils::read.csv(study_path)
+  d$vo2[d$id == 3] <- NA
+  d[d$id == 4, c("vo2", "vco2", "rexp", "rpla")] <- NA
+  d <- d[d$id != 5 | d$time == 30, ]
+  d$time[d$id == 5] <- 5
+  utils::write.csv(d, path, row.names = FALSE, na = "")
+  shiny::testServer(shiny::shinyAppDir(app_dir), {
+    session$setInputs(file = list(datapath = path, name = "study.csv"))
+    guess <- app$guess_columns(names(study_file()$data))
+    do.call(session$setInputs, stats::setNames(as.list(guess), paste0("col_", names(guess))))
+    session$setInputs(rexo_71_108_117_99_111_115_101 = -11, unit = "L/min", control = "Water",
+                      time_range = c(30, 120), own_background = "group", error = "sd")
+    for (one in c("3", "4", "5")) {
+      session$setInputs(subject = one)
+      expect_equal(nrow(long()), 0)
+      expect_match(output$rates_plot$alt, "No rates to show")
+      expect_match(output$rates_table$html, if (one == "3") "Exogenous" else "No rates to show")
+      expect_gt(file.size(output$export_pdf), 1000)
+    }
+  })
+})
+
 test_that("the warning about the first 30 min is shown", {
   d <- app$read_table(study_path, "s.csv")$data
   d$time <- d$time - 30
