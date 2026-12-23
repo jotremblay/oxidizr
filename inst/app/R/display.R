@@ -32,7 +32,7 @@ cho_parts <- function(df) {
 }
 
 rates_vars <- function(df, view) {
-  if (identical(view, "sources")) return(c("cho_total", cho_parts(df)))
+  if (identical(view, "sources")) return(intersect(rownames(series), c("cho_total", "cho_endo", cho_parts(df))))
   c("cho_total", "fat_total", if (any(df$protein_ox != 0, na.rm = TRUE)) "protein_ox")
 }
 
@@ -57,8 +57,9 @@ rates_long <- function(df, vars, error = "sd", subject = NULL) {
     data.frame(protocol = s$protocol, time = s$time, series = v, value = x[[1]], error = x[[2]])
   }))
   long <- long[is.finite(long$value), ]
-  # Liver and muscle take the place of endogenous where both are known
-  long <- long[!(long$series == "cho_endo" & long$protocol %in% long$protocol[long$series == "cho_liv"]), ]
+  # Liver and muscle take the place of endogenous at the times when they are known
+  point <- paste(long$protocol, long$time)
+  long <- long[!(long$series == "cho_endo" & point %in% point[long$series == "cho_liv"]), ]
   long$series <- factor(long$series, levels = vars)
   long
 }
@@ -101,8 +102,8 @@ plot_rates <- function(long, family = "", background = "white", ncol = NULL, wid
   low <- min(0, long$value - ifelse(is.na(long$error), 0, long$error))
   high <- max(long$value + ifelse(is.na(long$error), 0, long$error))
   ends <- do.call(rbind, lapply(split(long, long$protocol, drop = TRUE), \(d) {
-    last <- d[d$time == max(d$time), ]
-    last$y <- spread(last$value, 0.065 * (high - low))
+    last <- d[d$time == stats::ave(d$time, as.character(d$series), FUN = max), ]
+    last$y <- stats::ave(last$value, last$time, FUN = \(y) spread(y, 0.065 * (high - low)))
     last$label <- paste0("    ", series[as.character(last$series), "label"]) # spaces keep it clear of the point
     last
   }))

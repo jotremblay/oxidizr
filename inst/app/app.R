@@ -176,6 +176,9 @@ server <- function(input, output, session) {
   # kept if it still fits the data; a value that the app proposed is replaced.
   # `sent` holds the proposals that the browser has not returned yet, because the
   # user can change a second column before it does. Another new value is the user's.
+  # shortcut: after two redraws within 0.25 s the browser may return neither proposal, and
+  # typing the first one is then not seen as the user's. With freezeReactiveValue() the
+  # browser does not draw the field again, so mark the user's edits in the browser if it matters.
   by_user <- sent <- list()
   keep <- function(id, default, fits = \(x) TRUE) {
     text <- \(x) paste(if (length(x)) x else NA, collapse = " ")
@@ -397,8 +400,11 @@ server <- function(input, output, session) {
            isolate(input$subject))
   })
   subject <- reactive(if (length(input$subject) && nzchar(input$subject)) input$subject)
-  shown <- reactive(rates_vars(values(), if (!is.null(cho_parts(values()))) input$rates_show))
-  long <- reactive(rates_long(values(), shown(), input$error, subject()))
+  long <- reactive({
+    vars <- rates_vars(values(), if (!is.null(cho_parts(values()))) input$rates_show)
+    rates_long(values(), vars, input$error, subject())
+  })
+  shown <- reactive(levels(droplevels(long()$series)))
 
   width <- \(id) session$clientData[[paste0("output_", id, "_width")]] %||% 900
   narrow <- reactive(width("rates_plot") < 560)
