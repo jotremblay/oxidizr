@@ -37,4 +37,9 @@ repeats Livesey & Elia, 1988):
 }
 
 These values can be customized for specific substrates.
+
+\code{e_total} is the sum of carbohydrate, fat and protein energy. It is \code{NA}
+when carbohydrate or fat oxidation is missing (for example a missing VO2 or
+VCO2), and so are the percentages of \code{\link[=calc_energy_percent]{calc_energy_percent()}}. When only
+protein oxidation is missing, \code{e_total} is the sum of carbohydrate and fat.
 }
