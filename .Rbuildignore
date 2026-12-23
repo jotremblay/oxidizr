@@ -13,3 +13,4 @@
 ^\.project-map$
 ^CITATION\.cff$
 ^\.DS_Store$
+^data-raw$

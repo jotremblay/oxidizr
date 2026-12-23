@@ -1,3 +1,15 @@
+# oxidizr (development version)
+
+## App
+
+* `run_app()` opens an app to analyze a study in the browser: load a CSV or
+  Excel file, match its columns, choose the control trial, the constants and the
+  measurement uncertainty, and read the rates, energy shares, uncertainty budget
+  and data checks. It exports the results (Excel), the figures (PDF) and the R
+  script that gives the same results. It needs shiny (>= 1.9.0) and bslib
+  (>= 0.7.0).
+* `inst/extdata` holds a simulated example study.
+
 # oxidizr 0.2.0
 
 ## 13C methods of Péronnet and co-authors
