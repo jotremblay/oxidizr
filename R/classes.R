@@ -4,6 +4,9 @@
 #' @description S7 class definitions for managing oxidation analysis data
 NULL
 
+# Optional properties are `new_union(NULL, <class>)`, NULL first: S7 takes the
+# default of a union from its first class, and ignores `default = NULL`.
+
 # -----------------------------------------------------------------------------
 # CalorimetryData Class
 # -----------------------------------------------------------------------------
@@ -41,10 +44,7 @@ CalorimetryData <- S7::new_class(
     vo2_col = S7::new_property(S7::class_character, default = "vo2"),
     vco2_col = S7::new_property(S7::class_character, default = "vco2"),
     vo2_unit = S7::new_property(S7::class_character, default = "L/min"),
-    protocol_col = S7::new_property(
-      S7::new_union(S7::class_character, NULL),
-      default = NULL
-    )
+    protocol_col = S7::new_union(NULL, S7::class_character)
   ),
   validator = function(self) {
     errors <- character()
@@ -128,16 +128,10 @@ IsotopeData <- S7::new_class(
     rexp = S7::class_data.frame,
     rexo = S7::class_data.frame,
     rref = S7::class_data.frame,
-    rpla = S7::new_property(
-      S7::new_union(S7::class_data.frame, NULL),
-      default = NULL
-    ),
+    rpla = S7::new_union(NULL, S7::class_data.frame),
     id_col = S7::new_property(S7::class_character, default = "id"),
     time_col = S7::new_property(S7::class_character, default = "time"),
-    protocol_col = S7::new_property(
-      S7::new_union(S7::class_character, NULL),
-      default = NULL
-    ),
+    protocol_col = S7::new_union(NULL, S7::class_character),
     rexp_col = S7::new_property(S7::class_character, default = "rexp"),
     rexo_col = S7::new_property(S7::class_character, default = "rexo"),
     rref_col = S7::new_property(S7::class_character, default = "rref"),
@@ -295,10 +289,7 @@ SubjectData <- S7::new_class(
   properties = list(
     data = S7::class_data.frame,
     id_col = S7::new_property(S7::class_character, default = "id"),
-    protocol_col = S7::new_property(
-      S7::new_union(S7::class_character, NULL),
-      default = NULL
-    ),
+    protocol_col = S7::new_union(NULL, S7::class_character),
     mass_cols = S7::new_property(
       S7::class_list,
       default = quote(list(initial = "initial_body_mass", final = "final_body_mass"))
@@ -332,26 +323,11 @@ OxidationStudy <- S7::new_class(
   "OxidationStudy",
   properties = list(
     calorimetry = CalorimetryData,
-    isotopes = S7::new_property(
-      S7::new_union(IsotopeData, NULL),
-      default = NULL
-    ),
-    urea = S7::new_property(
-      S7::new_union(UreaData, NULL),
-      default = NULL
-    ),
-    environment = S7::new_property(
-      S7::new_union(EnvironmentData, NULL),
-      default = NULL
-    ),
-    subjects = S7::new_property(
-      S7::new_union(SubjectData, NULL),
-      default = NULL
-    ),
-    protocols = S7::new_property(
-      S7::new_union(S7::class_factor, NULL),
-      default = NULL
-    )
+    isotopes = S7::new_union(NULL, IsotopeData),
+    urea = S7::new_union(NULL, UreaData),
+    environment = S7::new_union(NULL, EnvironmentData),
+    subjects = S7::new_union(NULL, SubjectData),
+    protocols = S7::new_union(NULL, S7::class_factor)
   )
 )
 
@@ -383,18 +359,9 @@ OxidationResults <- S7::new_class(
   "OxidationResults",
   properties = list(
     oxidation_rates = S7::class_data.frame,
-    energy_contributions = S7::new_property(
-      S7::new_union(S7::class_data.frame, NULL),
-      default = NULL
-    ),
-    partition = S7::new_property(
-      S7::new_union(S7::class_data.frame, NULL),
-      default = NULL
-    ),
-    study = S7::new_property(
-      S7::new_union(OxidationStudy, NULL),
-      default = NULL
-    ),
+    energy_contributions = S7::new_union(NULL, S7::class_data.frame),
+    partition = S7::new_union(NULL, S7::class_data.frame),
+    study = S7::new_union(NULL, OxidationStudy),
     settings = S7::new_property(
       S7::class_list,
       default = list()
@@ -403,10 +370,7 @@ OxidationResults <- S7::new_class(
       S7::class_list,
       default = list()
     ),
-    uncertainty = S7::new_property(
-      S7::new_union(S7::class_data.frame, NULL),
-      default = NULL
-    )
+    uncertainty = S7::new_union(NULL, S7::class_data.frame)
   )
 )
 
@@ -443,15 +407,9 @@ ValidationResult <- S7::new_class(
     issues = S7::class_data.frame,
     passed = S7::new_property(S7::class_logical, default = TRUE),
     severity_summary = S7::new_property(S7::class_list, default = list()),
-    data_summary = S7::new_property(
-      S7::new_union(S7::class_data.frame, NULL),
-      default = NULL
-    ),
+    data_summary = S7::new_union(NULL, S7::class_data.frame),
     recommendations = S7::new_property(S7::class_character, default = character()),
-    timestamp = S7::new_property(
-      S7::new_union(S7::class_any, NULL),
-      default = NULL
-    )
+    timestamp = S7::new_union(NULL, S7::class_any)
   ),
   validator = function(self) {
     errors <- character()

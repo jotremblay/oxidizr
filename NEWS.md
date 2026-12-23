@@ -1,3 +1,20 @@
+# oxidizr (development version)
+
+* Optional parts that are omitted from the class constructors are now `NULL`,
+  as documented, and not empty objects. `analyze_oxidation()` no longer stops
+  with "Join columns in `x` must be present in the data" for
+  `OxidationStudy(calorimetry = calo)`, and `print()` works for
+  `CalorimetryData` without a protocol column.
+* `analyze_oxidation()`, `calc_exogenous_cho()` and `calc_fexo()` accept a
+  study with one condition and no protocol column, when the `rexo` table of
+  `IsotopeData` has one row.
+* `render_oxidation_report()`, `plot_energy_contribution()` and
+  `plot_cho_partition()` no longer stop for a study without a protocol column:
+  the energy figure has one bar. The report groups by the protocol column of
+  the study, whatever its name.
+* The figures of `render_oxidation_report()` are now inside the HTML file. They
+  were in a temporary folder that was deleted, so the report did not show them.
+
 # oxidizr 0.2.0
 
 ## 13C methods of Péronnet and co-authors

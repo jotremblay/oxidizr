@@ -175,6 +175,43 @@ test_that("calc_exogenous_cho accepts numeric rref", {
   expect_true(all(cho_exo$rref == -26))
 })
 
+test_that("a study with one condition needs no protocol column", {
+  calo_df <- data.frame(id = c(1, 1, 2, 2), time = c(30, 60, 30, 60),
+                        vo2 = c(2.5, 2.6, 2.4, 2.5), vco2 = c(2.3, 2.4, 2.2, 2.3))
+  rexp <- c(-15, -10, -14, -9)
+  rpla <- c(10, 20, 12, 22)
+  rref <- c(-26, -26, -25, -25)
+  study <- function(calo_df, rexo, ...) {
+    keys <- calo_df[setdiff(names(calo_df), c("vo2", "vco2"))]
+    oxidation_study(
+      CalorimetryData(data = calo_df, ...),
+      isotopes = IsotopeData(rexp = cbind(keys, rexp), rexo = rexo,
+                             rref = data.frame(id = 1:2, rref = c(-26, -25)),
+                             rpla = cbind(keys, rpla), ...)
+    )
+  }
+  one <- study(calo_df, data.frame(rexo = 75))
+  res <- suppressMessages(analyze_oxidation(one, validate = FALSE))@partition
+
+  k <- stoich_coefficients$co2_cho_ratio
+  expect_equal(res$cho_exo, calo_df$vco2 * (rexp - rref) / (75 - rref) / k)
+  expect_equal(res$cho_pla, calo_df$vco2 * (rexp - rref) / (rpla - rref) / k)
+
+  # Same values as with a protocol column that has one level
+  named <- study(cbind(calo_df, protocol = "CHO"), data.frame(protocol = "CHO", rexo = 75),
+                 protocol_col = "protocol")
+  res_named <- suppressMessages(analyze_oxidation(named, validate = FALSE))@partition
+  expect_equal(res, res_named[names(res)])
+
+  # One rexo is not spread over the conditions of the calorimetry data
+  expect_error(
+    calc_exogenous_cho(CalorimetryData(data = cbind(calo_df, protocol = c("CHO", "Water")),
+                                       protocol_col = "protocol"),
+                       one@isotopes, -26),
+    "rexo"
+  )
+})
+
 test_that("calc_exogenous_cho validates inputs", {
   calo <- create_test_calorimetry_for_iso()
   iso <- create_test_isotope_data()
@@ -212,6 +249,18 @@ test_that("calc_fexo calculates percentage correctly", {
 
   # Fexo should be between 0 and 100%
   expect_true(all(fexo$fexo >= 0 & fexo$fexo <= 100))
+})
+
+test_that("calc_fexo uses a single rexo when there is no protocol column", {
+  iso <- IsotopeData(
+    rexp = data.frame(id = 1, time = c(30, 60), rexp = c(-15, -10)),
+    rexo = data.frame(rexo = 75),
+    rpla = data.frame(id = 1, time = c(30, 60), rpla = c(10, 20))
+  )
+
+  fexo <- calc_fexo(iso, rref = -26)
+
+  expect_equal(fexo$fexo, (c(10, 20) + 26) / (75 + 26) * 100)
 })
 
 test_that("calc_fexo validates IsotopeData", {

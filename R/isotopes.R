@@ -179,6 +179,9 @@ calc_exogenous_cho <- function(calo,
         rexo_df |> dplyr::select(dplyr::all_of(c(iso_protocol_col, rexo_col))),
         by = stats::setNames(iso_protocol_col, protocol_col)
       )
+  } else if (is.null(protocol_col) && nrow(rexo_df) == 1) {
+    # No protocol column: one enrichment applies to all rows
+    result[[rexo_col]] <- rexo_df[[rexo_col]]
   }
 
   # Join or assign Rref
@@ -245,6 +248,9 @@ calc_fexo <- function(isotopes, rref) {
         rexo_df |> dplyr::select(dplyr::all_of(c(protocol_col, rexo_col))),
         by = protocol_col
       )
+  } else if (nrow(rexo_df) == 1) {
+    # No protocol column: one enrichment applies to all rows
+    result[[rexo_col]] <- rexo_df[[rexo_col]]
   }
 
   # Add Rref

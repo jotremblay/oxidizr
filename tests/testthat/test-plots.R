@@ -204,6 +204,24 @@ test_that("plot_energy_contribution works with 'by' grouping", {
   expect_s3_class(p, "ggplot")
 })
 
+test_that("plot_energy_contribution draws one bar without a protocol column", {
+  d <- create_plot_test_data()@data
+  d$protocol <- NULL
+  results <- suppressMessages(
+    analyze_oxidation(OxidationStudy(calorimetry = CalorimetryData(data = d)), validate = FALSE)
+  )
+
+  expect_message(p <- plot_energy_contribution(results), "without grouping")
+  expect_no_message(p_null <- plot_energy_contribution(results, by = NULL))
+
+  bars <- ggplot2::ggplot_build(p)$data[[1]]
+  energy <- results@energy_contributions
+  expect_equal(length(unique(bars$x)), 1)
+  expect_equal(sort(bars$ymax - bars$ymin),
+               sort(unname(colMeans(energy[c("pct_cho_total", "pct_fat", "pct_protein")]))))
+  expect_equal(ggplot2::ggplot_build(p_null)$data[[1]], bars)
+})
+
 test_that("plot_energy_contribution handles missing energy data", {
   # Create results without energy calculations
   calo <- create_plot_test_data()
