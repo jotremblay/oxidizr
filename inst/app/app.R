@@ -88,7 +88,7 @@ setup_panel <- sidebar(
               buttonLabel = "Choose", placeholder = "CSV or Excel", width = "100%"),
     hint("One row for each subject and trial."),
     downloadLink("urea_template", "Download an example table (CSV)"),
-    uiOutput("duration")
+    uiOutput("duration_ui")
   ),
   setup(
     "Constants",
@@ -119,6 +119,7 @@ results_panel <- navset_underline(
         plotOutput("rates_plot", height = "auto",
                    hover = hoverOpts("rates_hover", delay = 60, delayType = "throttle", nullOutside = TRUE)),
         uiOutput("rates_tip")),
+    uiOutput("subject_note"),
     uiOutput("rates_equations"),
     uiOutput("rates_table")
   ),
@@ -161,12 +162,37 @@ ui <- page_fillable(
   )
 )
 
+# The input for the ingested enrichment of a trial, named after the trial
+rexo_id <- function(trial) paste0("rexo_", paste(utf8ToInt(trial), collapse = "_"))
+
 # ---- Server ----
 
 server <- function(input, output, session) {
   study_file <- reactiveVal()
   urea_file <- reactiveVal()
   load_error <- reactiveVal()
+
+  # Inputs are drawn again when the columns change. A value that the user set is
+  # kept if it still fits the data; a value that the app proposed is replaced.
+  # `sent` holds the proposals that the browser has not returned yet, because the
+  # user can change a second column before it does. Another new value is the user's.
+  by_user <- sent <- list()
+  keep <- function(id, default, fits = \(x) TRUE) {
+    text <- \(x) paste(if (length(x)) x else NA, collapse = " ")
+    if (is.null(by_user[[id]])) {
+      by_user[[id]] <<- FALSE
+      observeEvent(input[[id]], priority = 1, {
+        returned <- match(text(input[[id]]), sent[[id]])
+        by_user[[id]] <<- is.na(returned)
+        sent[[id]] <<- if (!is.na(returned)) sent[[id]][-seq_len(returned)]
+      })
+    }
+    now <- isolate(input[[id]])
+    if (by_user[[id]] && fits(now)) return(now)
+    by_user[[id]] <<- FALSE
+    sent[[id]] <<- c(sent[[id]], text(default))
+    default
+  }
 
   open_study <- function(path, name, shown = name) {
     file <- tryCatch(read_table(path, name, shown), error = identity)
@@ -244,19 +270,21 @@ server <- function(input, output, session) {
         p(paste0(n(length(unique(data()$id)), "subject"), ", ",
                  if (length(protocols())) paste0(n(length(protocols()), "protocol"), ", "),
                  n(length(times()), "time point"))),
-        if (lost > 0) hint(n(lost, "row"), "without a subject or a time left out."),
+        if (lost > 0) hint(n(lost, "row"), if (length(protocols())) "without a subject, a time or a protocol left out." else "without a subject or a time left out."),
         if (length(times()) > 1) {
-          sliderInput("time_range", "Time used (min)", min(times()), max(times()), range(times()),
+          sliderInput("time_range", "Time used (min)", min(times()), max(times()),
+                      keep("time_range", range(times()), \(x) x[1] >= min(times()) && x[2] <= max(times())),
                       step = min(diff(times())), ticks = FALSE, width = "100%")
         }
       ),
       if (has_tracer()) {
         setup("Ingested carbohydrate, from \u00b9\u00b3C", open = TRUE,
           picker("control", "Trial without \u00b9\u00b3C-carbohydrate", c("Choose a trial" = "", protocols()),
-                 if (length(control)) control[1] else ""),
+                 keep("control", if (length(control)) control[1] else "", \(x) x %in% c("", protocols()))),
           uiOutput("rexo_inputs"),
           radioButtons("own_background", "Background \u03b4\u00b9\u00b3C from",
-                       c("the mean of the control trials" = "group", "each subject\u2019s own control trial" = "own"))
+                       c("the mean of the control trials" = "group", "each subject\u2019s own control trial" = "own"),
+                       keep("own_background", "group"))
         )
       }
     )
@@ -266,15 +294,15 @@ server <- function(input, output, session) {
     req(input$control)
     lapply(tracer_trials(), \(trial) {
       known <- if ("rexo" %in% names(cols())) mean(data()$rexo[data()$protocol == trial], na.rm = TRUE) else NA
-      number(paste0("rexo_", match(trial, protocols())), paste0("Ingested \u03b4\u00b9\u00b3C, ", trial, " (\u2030)"),
-             if (is.finite(known)) known)
+      number(rexo_id(trial), paste0("Ingested \u03b4\u00b9\u00b3C, ", trial, " (\u2030)"),
+             keep(rexo_id(trial), if (is.finite(known)) known))
     })
   })
   rexo <- reactive({
     if (!has_tracer()) return(numeric())
     req(!is.null(input$control))
     if (!input$control %in% protocols()) return(numeric())
-    values <- lapply(tracer_trials(), \(trial) input[[paste0("rexo_", match(trial, protocols()))]])
+    values <- lapply(tracer_trials(), \(trial) input[[rexo_id(trial)]])
     req(!any(vapply(values, is.null, logical(1))))
     values <- stats::setNames(as.numeric(unlist(values)), tracer_trials())
     values[!is.na(values)]
@@ -297,8 +325,8 @@ server <- function(input, output, session) {
     if (!is.null(urea_file()$problem)) return(p(class = "problem", role = "alert", urea_file()$problem))
     if (is.null(urea())) hint("Without this table, protein oxidation is taken as zero.")
   })
-  output$duration <- renderUI(if (!is.null(urea())) {
-    number("duration", "Exercise duration (min)", max(times()), min = 1)
+  output$duration_ui <- renderUI(if (!is.null(urea())) {
+    number("duration", "Exercise duration (min)", keep("duration", max(times())), min = 1)
   })
 
   # Settings to R calls, then results
@@ -316,7 +344,7 @@ server <- function(input, output, session) {
       aggregate = if (anyDuplicated(data[keys])) TRUE,
       control_protocol = if (tracer) input$control,
       rref_by_subject = if (tracer && identical(input$own_background, "own")) TRUE,
-      exercise_duration = if (!is.null(urea())) req(input$duration)
+      exercise_duration = if (!is.null(urea())) input$duration
     )
     drop_null <- \(x) x[!vapply(x, is.null, logical(1))]
     list(
@@ -325,11 +353,20 @@ server <- function(input, output, session) {
       constants = lapply(stats::setNames(nm = names(constant_choices)), \(part) input[[part]])
     )
   })
-  analysis <- reactive(tryCatch(
-    run_code(analysis_code(settings()), data(), urea()$data),
-    shiny.silent.error = stop,
-    error = \(e) list(problem = cli::ansi_strip(conditionMessage(e)))
-  ))
+  analysis <- reactive({
+    code <- analysis_code(settings())
+    data <- data()
+    protein <- list()
+    if (!is.null(urea())) {
+      req(!is.null(input$duration))
+      if (!isTRUE(input$duration > 0)) return(list(problem = "Give an exercise duration above 0 min, under \u201cProtein from urea\u201d."))
+      protein <- check_urea(data, urea()$data)
+      if (!is.null(protein$problem)) return(protein)
+    }
+    run <- tryCatch(run_code(code, data, urea()$data), error = \(e) list(problem = cli::ansi_strip(conditionMessage(e))))
+    run$warnings <- c(protein$note, run$warnings)
+    run
+  })
   results <- reactive(req(analysis()$results))
   values <- reactive(values_table(results(), settings()$args$control_protocol))
   constants <- reactive(results()@constants)
@@ -367,8 +404,11 @@ server <- function(input, output, session) {
   narrow <- reactive(width("rates_plot") < 560)
   panels <- reactive(length(unique(long()$protocol)))
   output$rates_equations <- renderUI(equations_ui(shown(), \(v) rate_equation(v, constants()), if (!is.null(urea())) {
-    sprintf("%s and %s are nonprotein volumes: %.4f L O<sub>2</sub> and %.4f L CO<sub>2</sub> are subtracted per gram of protein.",
-            vo2, vco2, constants()$protein_vo2, constants()$protein_vco2)
+    paste0(
+      sprintf("In the equations of total CHO and fat, %s and %s are nonprotein volumes: %.4f L O<sub>2</sub> and %.4f L CO<sub>2</sub> are subtracted per gram of protein.",
+              vo2, vco2, constants()$protein_vo2, constants()$protein_vco2),
+      if ("cho_exo" %in% shown()) sprintf(" The \u00b9\u00b3C equations use the measured %s.", vco2)
+    )
   }, long = "cho_exo" %in% shown()))
   output$rates_plot <- renderPlot(
     plot_rates(long(), text_font, paper, ncol = if (narrow()) 1, width = width("rates_plot")),
@@ -385,6 +425,12 @@ server <- function(input, output, session) {
         strong(series[as.character(point$series), "label"]), br(),
         paste0(sprintf("%.2f", point$value), error, " g/min at ", point$time, " min"))
   })
+  subject_text <- reactive(paste0(
+    "Subject ", subject(), if (any(is.finite(long()$error))) ". The bars show the standard uncertainty of each value"
+  ))
+  output$subject_note <- renderUI(if (!is.null(subject())) {
+    hint(paste0(subject_text(), ". The statistic applies to the group means."))
+  })
   output$rates_table <- renderUI({
     df <- if (is.null(subject())) values() else values()[as.character(values()$id) == subject(), ]
     span <- range(df$time)
@@ -399,10 +445,15 @@ server <- function(input, output, session) {
   })
 
   # Energy
-  energy_vars <- reactive(c("cho_total", cho_parts(values()), "fat_total", if (!is.null(urea())) "protein_ox"))
-  output$energy_equations <- renderUI(equations_ui(energy_vars(), \(v) energy_equation(v, constants())))
+  output$energy_equations <- renderUI(equations_ui(
+    intersect(rownames(series), energy_long(values())$series), \(v) energy_equation(v, constants()), energy_note(values())
+  ))
   output$energy_plot <- renderPlot(
-    plot_energy(values(), text_font, paper, width("energy_plot")), res = 96, height = \() 90 + 80 * nlevels(values()$protocol),
+    plot_energy(values(), text_font, paper, width("energy_plot")), res = 96, height = \() {
+      trials <- levels(values()$protocol)
+      lines <- lengths(strsplit(wrap_name(trials, bar_name(width("energy_plot"))), "\n"))
+      90 + max(80, 20 * lines + 16) * length(trials)
+    },
     alt = "Share of energy from each source, by protocol. The table below gives the values."
   )
   output$energy_table <- renderUI(tagList(
@@ -429,7 +480,7 @@ server <- function(input, output, session) {
     budget_ui(results(), input$budget_var)
   })
   output$constants <- renderUI(constants_ui(do.call(compare_constants, c(
-    list(analysis()$study, sets = constant_sets(settings()$constants), vars = c("cho_total", "fat_total"),
+    list(req(analysis()$study), sets = constant_sets(settings()$constants), vars = c("cho_total", "fat_total"),
          by = if (length(protocols())) "protocol"),
     settings()$args
   )), levels(values()$protocol)))
@@ -460,22 +511,36 @@ server <- function(input, output, session) {
     ), file)
   })
   output$export_pdf <- downloadHandler(\() paste0(stem(), "_figures.pdf"), \(file) {
-    grDevices::pdf(file, width = 9, height = 5)
+    # Two rows of trials fit on a page 5 inches high
+    open_pdf(file, height = 5 * max(1, ceiling(nlevels(values()$protocol) / 3) / 2))
     on.exit(grDevices::dev.off())
     views <- c("all", if (!is.null(cho_parts(values()))) "sources")
-    for (view in views) print(plot_rates(rates_long(values(), rates_vars(values(), view), input$error, subject())))
-    print(plot_energy(values()))
+    one <- !is.null(subject())
+    for (view in views) {
+      print(plot_rates(rates_long(values(), rates_vars(values(), view), input$error, subject())) +
+              ggplot2::labs(title = if (one) subject_text()))
+    }
+    # In the app, the equations name the colors
+    print(plot_energy(values(), wrap = 30) + ggplot2::labs(title = if (one) "All subjects (group mean)") +
+            ggplot2::theme(legend.position = "bottom"))
   })
   output$export_r <- downloadHandler(\() paste0(stem(), "_analysis.R"), \(file) {
-    writeLines(script_text(c(
+    urea <- urea()
+    same_name <- !is.null(urea) && tolower(urea$name) == tolower(study_file()$name)
+    if (same_name) urea$read[[2]] <- paste0("urea_", urea$name)
+    script <- script_text(c(
       rlang::expr(data <- !!study_file()$read),
-      if (!is.null(urea())) rlang::expr(urea <- as.data.frame(!!urea()$read)),
+      if (!is.null(urea)) rlang::expr(urea <- as.data.frame(!!urea$read)),
       data_code(settings()$cols), analysis_code(settings())
-    )), file, useBytes = TRUE)
+    ))
+    if (same_name) {
+      script <- append(script, paste("# The two files have the same name. Rename the urea file to", deparse(urea$read[[2]])), after = 1)
+    }
+    writeLines(script, file, useBytes = TRUE)
   })
 
   # Settings in closed sections, and links in the closed menu, must still work
-  for (id in c("columns", "study_controls", "rexo_inputs", "duration", "urea_state", "rates_view", "subject_picker",
+  for (id in c("columns", "study_controls", "rexo_inputs", "duration_ui", "urea_state", "rates_view", "subject_picker",
                "budget_picker", "export_xlsx", "export_pdf", "export_r", "urea_template")) {
     outputOptions(output, id, suspendWhenHidden = FALSE)
   }

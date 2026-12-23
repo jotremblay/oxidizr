@@ -2,13 +2,12 @@
 
 `%||%` <- rlang::`%||%`
 
-# One color per source, everywhere. The hues are those of the package plots
-# (pink total, red exogenous, orange endogenous, yellow fat, black protein) in
-# steps that stay apart with a color vision deficiency.
+# One color per source, everywhere, in steps that stay apart with a color
+# vision deficiency.
 series <- data.frame(
   row.names = c("cho_total", "cho_exo", "cho_endo", "cho_liv", "cho_mus", "fat_total", "protein_ox"),
   label = c("Total CHO", "Exogenous", "Endogenous", "Liver", "Muscle", "Fat", "Protein"),
-  color = c("#D26BA6", "#A31621", "#D9600E", "#5A4FA0", "#D9600E", "#DDAE14", "#33312E"),
+  color = c("#D26BA6", "#A31621", "#007A5E", "#5A4FA0", "#D9600E", "#DDAE14", "#33312E"),
   pct = c("pct_cho_total", "pct_cho_exo", "pct_cho_endo", "pct_cho_liv", "pct_cho_mus", "pct_fat", "pct_protein")
 )
 ink <- "#090909"
@@ -23,10 +22,13 @@ values_table <- function(results, control = NULL) {
   df
 }
 
-# The finest split of CHO that the data allow
+# The sources of CHO to show: liver and muscle for the trials with plasma values,
+# endogenous for the other 13C trials
 cho_parts <- function(df) {
-  has <- \(v) !is.null(df[[v]]) && any(is.finite(df[[v]]))
-  if (has("cho_liv")) c("cho_exo", "cho_liv", "cho_mus") else if (has("cho_exo")) c("cho_exo", "cho_endo")
+  trials <- \(v) unique(as.character(df$protocol[is.finite(df[[v]] %||% rep(NA, nrow(df)))]))
+  exo <- trials("cho_exo")
+  liv <- trials("cho_liv")
+  c(if (length(exo)) "cho_exo", if (length(setdiff(exo, liv))) "cho_endo", if (length(liv)) c("cho_liv", "cho_mus"))
 }
 
 rates_vars <- function(df, view) {
@@ -55,6 +57,8 @@ rates_long <- function(df, vars, error = "sd", subject = NULL) {
     data.frame(protocol = s$protocol, time = s$time, series = v, value = x[[1]], error = x[[2]])
   }))
   long <- long[is.finite(long$value), ]
+  # Liver and muscle take the place of endogenous where both are known
+  long <- long[!(long$series == "cho_endo" & long$protocol %in% long$protocol[long$series == "cho_liv"]), ]
   long$series <- factor(long$series, levels = vars)
   long
 }
@@ -82,6 +86,13 @@ spread <- function(y, gap) {
   y
 }
 
+# Break a long trial name over lines, so that the figure does not cut it
+wrap_name <- function(x, width) {
+  vapply(strwrap(as.character(x), width + 1, simplify = FALSE), \(lines) {
+    paste(gsub(sprintf("(.{%d})(?=.)", width), "\\1\n", lines, perl = TRUE), collapse = "\n")
+  }, "")
+}
+
 # `width` in pixels: keeps room for the series names right of the last point
 plot_rates <- function(long, family = "", background = "white", ncol = NULL, width = 864) {
   panel <- (width - 60) / (ncol %||% ggplot2::wrap_dims(length(unique(long$protocol)))[2]) - 37
@@ -103,7 +114,9 @@ plot_rates <- function(long, family = "", background = "white", ncol = NULL, wid
     ggplot2::geom_point(ggplot2::aes(fill = .data$series), shape = 21, size = 3.2, stroke = 1, color = background) +
     ggplot2::geom_text(data = ends, ggplot2::aes(y = .data$y, label = .data$label),
                        color = ink, hjust = 0, size = 3.9, family = family) +
-    ggplot2::facet_wrap(~protocol, ncol = ncol) +
+    ggplot2::facet_wrap(~protocol, ncol = ncol,
+                        labeller = ggplot2::as_labeller(\(x) wrap_name(x, max(8, floor(panel / 12))))) +
+    ggplot2::coord_cartesian(clip = "off") + # the first point and the longest name can pass the edge
     ggplot2::scale_color_manual(values = stats::setNames(series$color, rownames(series)), aesthetics = c("color", "fill")) +
     ggplot2::scale_x_continuous(breaks = if (length(times) <= 8) times else ggplot2::waiver(),
                                 expand = ggplot2::expansion(mult = c(0.05, room))) +
@@ -112,26 +125,46 @@ plot_rates <- function(long, family = "", background = "white", ncol = NULL, wid
     app_theme(family, background)
 }
 
-plot_energy <- function(df, family = "", background = "white", width = 864) {
-  bar <- max(width - 130 - 9 * max(nchar(levels(df$protocol))), 120) # pixels, without the names and totals
-  parts <- cho_parts(df)
-  vars <- c("cho_total", parts, "fat_total", "protein_ox")
-  s <- summarize_oxidation(df, vars = c(series[vars, "pct"], "e_total"), by = "protocol")
-  mean_of <- \(v) s[[paste0(series[v, "pct"], "_mean")]]
-  split_known <- if (is.null(parts)) rep(FALSE, nrow(s)) else is.finite(mean_of(parts[1]))
-  long <- do.call(rbind, lapply(vars, \(v) {
-    value <- mean_of(v)
-    if (v == "cho_total") value[split_known] <- NA
-    if (v %in% parts) value[!split_known] <- NA
-    data.frame(protocol = s$protocol, series = v, value = value)
+# The segments of the energy bars. Each trial gets the finest split of CHO whose
+# mean shares add up to its total CHO. They do not when, for example, some
+# subjects have no plasma values.
+energy_long <- function(df) {
+  vars <- rownames(series)[series$pct %in% names(df)]
+  s <- summarize_oxidation(df, vars = series[vars, "pct"], by = "protocol")
+  long <- do.call(rbind, lapply(seq_len(nrow(s)), \(i) {
+    share <- stats::setNames(unlist(s[i, paste0(series[vars, "pct"], "_mean")]), vars)
+    split <- Find(\(x) isTRUE(abs(sum(share[x]) - share[["cho_total"]]) < 0.5),
+                  list(c("cho_exo", "cho_liv", "cho_mus"), c("cho_exo", "cho_endo"))) %||% "cho_total"
+    drawn <- c(split, "fat_total", "protein_ox")
+    data.frame(protocol = s$protocol[i], series = drawn, value = unname(share[drawn]))
   }))
-  long <- long[is.finite(long$value) & long$value != 0, ]
-  long$series <- factor(long$series, levels = rev(vars))
+  long[is.finite(long$value) & long$value != 0, ]
+}
+
+# Why a bar shows fewer sources than the table
+energy_note <- function(df) {
+  drawn <- energy_long(df)
+  coarse <- Filter(\(p) !all(cho_parts(df[df$protocol == p, ]) %in% drawn$series[drawn$protocol == p]), levels(df$protocol))
+  if (length(coarse)) paste0(
+    "The figure shows fewer sources of CHO than the table for ", htmltools::htmlEscape(paste(coarse, collapse = ", ")),
+    ", because some subjects or times have no \u03b4\u00b9\u00b3C value for them."
+  )
+}
+
+# Characters per line of a trial name left of its bar
+bar_name <- function(width) max(12, floor(width / 48))
+
+plot_energy <- function(df, family = "", background = "white", width = 864, wrap = bar_name(width)) {
+  names <- wrap_name(levels(df$protocol), wrap)
+  bar <- max(width - 130 - 9 * max(nchar(unlist(strsplit(names, "\n")))), 120) # pixels, without the names and totals
+  s <- summarize_oxidation(df, vars = "e_total", by = "protocol")
+  long <- energy_long(df)
+  long$series <- factor(long$series, levels = rev(rownames(series)))
   # A negative share (net rates) is drawn left of 0, so the other shares go past 100
   low <- min(0, tapply(pmin(long$value, 0), long$protocol, sum), na.rm = TRUE)
   high <- max(100, tapply(pmax(long$value, 0), long$protocol, sum), na.rm = TRUE)
   long$text <- ifelse(abs(long$value) * bar / (high - low) >= 30, paste0(round(long$value), "%"), "")
-  long$text_color <- ifelse(long$series %in% c("fat_total", "cho_total", "cho_endo", "cho_mus"), ink, "#ffffff")
+  long$text_color <- ifelse(long$series %in% c("fat_total", "cho_total", "cho_mus"), ink, "#ffffff")
   s$total <- sprintf("%.1f kcal/min", s$e_total_mean)
 
   ggplot2::ggplot(long, ggplot2::aes(.data$value, .data$protocol)) +
@@ -141,14 +174,26 @@ plot_energy <- function(df, family = "", background = "white", width = 864) {
     ggplot2::geom_text(data = s, ggplot2::aes(x = high + 2, label = .data$total), color = ink, hjust = 0,
                        size = 4, family = family) +
     (if (low < 0) ggplot2::geom_vline(xintercept = 0, color = ink, linewidth = 0.6)) +
-    ggplot2::scale_fill_manual(values = stats::setNames(series$color, rownames(series))) +
+    ggplot2::scale_fill_manual(NULL, values = stats::setNames(series$color, rownames(series)), breaks = rownames(series),
+                               labels = stats::setNames(series$label, rownames(series))) +
     ggplot2::scale_color_identity() +
-    ggplot2::scale_x_continuous(breaks = seq(0, 100, 25), expand = ggplot2::expansion(mult = c(0, 110 / bar))) +
-    ggplot2::scale_y_discrete(limits = rev) +
+    ggplot2::scale_x_continuous(breaks = seq(0, 100, if (bar < high - low) 50 else 25), expand = ggplot2::expansion(mult = c(0, 110 / bar))) +
+    ggplot2::scale_y_discrete(limits = rev, labels = stats::setNames(names, levels(df$protocol))) +
     ggplot2::labs(x = "Share of energy (%)", y = NULL) +
     app_theme(family, background) +
     ggplot2::theme(panel.grid.major.y = ggplot2::element_blank(),
                    axis.text.y = ggplot2::element_text(face = "bold", color = ink, size = 13))
+}
+
+# A PDF that keeps every character of the trial names. pdf() replaces those
+# outside Latin-1, so it is only used where the other devices do not open.
+open_pdf <- function(file, width = 9, height = 5) {
+  before <- grDevices::dev.cur()
+  if (capabilities("aqua")) try(grDevices::quartz(type = "pdf", file = file, width = width, height = height), silent = TRUE)
+  if (grDevices::dev.cur() == before) {
+    try(suppressWarnings(grDevices::cairo_pdf(file, width, height, onefile = TRUE)), silent = TRUE)
+  }
+  if (grDevices::dev.cur() == before) grDevices::pdf(file, width, height)
 }
 
 # ---- Equations: each color with the calculation behind it ----
@@ -181,7 +226,7 @@ rate_equation <- function(var, k) {
 
 energy_equation <- function(var, k) {
   factor <- if (startsWith(var, "cho")) k$energy$cho else if (var == "fat_total") k$energy$fat else k$energy$protein
-  sprintf("rate \u00d7 %.2f kcal/g", factor)
+  paste("rate \u00d7", format(factor, nsmall = 2), "kcal/g")
 }
 
 equations_ui <- function(vars, equation, note = NULL, long = FALSE) {
@@ -219,9 +264,30 @@ summary_ui <- function(df, vars, error = "sd", digits = 2) {
            ifelse(!is.finite(e), f(m),
                   if (error == "ci") sprintf("%s [%s, %s]", f(m), f(m - e), f(m + e)) else paste(f(m), "\u00b1", f(e))))
   }
-  html_table(
-    c("", sprintf("%s <small>n = %d</small>", htmltools::htmlEscape(s$protocol), s$n)),
-    lapply(names(vars), \(v) c(vars[[v]], as.list(cell(v))))
+  # The n of a value, when fewer subjects have it than the n of its column
+  fewer <- function(v) {
+    n <- vapply(s$protocol, \(p) length(unique(df$id[df$protocol == p & is.finite(df[[v]])])), 1L)
+    ifelse(n > 0 & n < s$n, sprintf(" <small>n = %d</small>", n), "")
+  }
+  # Subjects with a value at some of their times only, or at fewer times than another subject
+  some_times <- function(v) {
+    vapply(s$protocol, \(p) {
+      d <- df[df$protocol == p, ]
+      has <- is.finite(d[[v]])
+      times <- lengths(lapply(split(d$time[has], as.character(d$id[has])), unique))
+      any(d$id[!has] %in% d$id[has]) || length(unique(times)) > 1
+    }, logical(1))
+  }
+  shiny::tagList(
+    html_table(
+      c("", sprintf("%s <small>n = %d</small>", htmltools::htmlEscape(s$protocol), s$n)),
+      lapply(names(vars), \(v) {
+        c(vars[[v]], lapply(paste0(cell(v), ifelse(some_times(v), " *", ""), fewer(v)), shiny::HTML))
+      })
+    ),
+    if (any(vapply(names(vars), \(v) any(some_times(v)), logical(1)))) {
+      shiny::p(class = "hint", "* Some subjects have no value at some times. Their mean covers the times that they have.")
+    }
   )
 }
 
@@ -271,7 +337,7 @@ constants_ui <- function(comparison, protocols) {
   rows <- lapply(seq_len(nrow(comparison)), \(i) {
     x <- comparison[i, ]
     ref <- if (is.null(x$protocol)) first else first[first$protocol == x$protocol, ]
-    change <- \(v) if (x$set == first$set[1]) "" else sprintf("%+.1f%%", 100 * (x[[v]] / ref[[v]] - 1))
+    change <- \(v) if (x$set == first$set[1]) "" else sprintf("%+.1f%%", 100 * (x[[v]] - ref[[v]]) / abs(ref[[v]]))
     list(if (i == 1 || x$set != comparison$set[i - 1]) x$set else "", x$protocol %||% "All data",
          sprintf("%.2f", x$cho_total_mean), change("cho_total_mean"),
          sprintf("%.2f", x$fat_total_mean), change("fat_total_mean"))

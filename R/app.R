@@ -16,10 +16,10 @@
 #'   run_app()
 #' }
 run_app <- function(...) {
-  needed <- c("shiny", "bslib")
-  absent <- needed[!vapply(needed, requireNamespace, logical(1), quietly = TRUE)]
+  needed <- c(shiny = "1.9.0", bslib = "0.7.0")
+  absent <- needed[!mapply(\(pkg, version) rlang::is_installed(pkg, version = version), names(needed), needed)]
   if (length(absent) > 0) {
-    cli::cli_abort("Install {.pkg {absent}} to open the app.")
+    cli::cli_abort("Install {.pkg {names(absent)}} ({absent} or later) to open the app.")
   }
   shiny::shinyAppDir(system.file("app", package = "oxidizr"), options = list(...))
 }

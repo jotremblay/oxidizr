@@ -1,0 +1,4 @@
+The fonts in inst/app/www/fonts (Instrument Serif and Roboto) are not under the
+MIT license of the package. They are licensed under the SIL Open Font License,
+Version 1.1. The copyright notices and the license are in
+inst/app/www/fonts/OFL.txt.
