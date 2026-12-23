@@ -245,6 +245,9 @@ calc_fexo <- function(isotopes, rref) {
         rexo_df |> dplyr::select(dplyr::all_of(c(protocol_col, rexo_col))),
         by = protocol_col
       )
+  } else if (nrow(rexo_df) == 1) {
+    # No protocol column: one enrichment applies to all rows
+    result[[rexo_col]] <- rexo_df[[rexo_col]]
   }
 
   # Add Rref

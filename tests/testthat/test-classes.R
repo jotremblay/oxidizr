@@ -68,10 +68,39 @@ test_that("OxidationStudy can be created", {
   study <- OxidationStudy(calorimetry = calo)
 
   expect_s3_class(study, "oxidizr::OxidationStudy")
-  # isotopes might be NULL or empty IsotopeData depending on S7 version/behavior
-  if (!is.null(study@isotopes)) {
-    expect_s3_class(study@isotopes, "oxidizr::IsotopeData")
+})
+
+test_that("omitted optional properties are NULL", {
+  df <- data.frame(
+    id = c(1, 1, 2, 2),
+    time = c(30, 60, 30, 60),
+    vo2 = c(2.5, 2.6, 2.4, 2.5),
+    vco2 = c(2.3, 2.4, 2.2, 2.3)
+  )
+  calo <- CalorimetryData(data = df)
+  expect_null(calo@protocol_col)
+  expect_null(IsotopeData()@rpla)
+  expect_null(IsotopeData()@protocol_col)
+  expect_null(SubjectData()@protocol_col)
+
+  study <- OxidationStudy(calorimetry = calo)
+  for (part in c("isotopes", "urea", "environment", "subjects", "protocols")) {
+    expect_null(S7::prop(study, !!part))
   }
+  results <- OxidationResults(oxidation_rates = df)
+  for (part in c("energy_contributions", "partition", "study", "uncertainty")) {
+    expect_null(S7::prop(results, !!part))
+  }
+  expect_null(ValidationResult()@data_summary)
+  expect_null(ValidationResult()@timestamp)
+
+  # The constructor and the helper give the same study and the same analysis
+  expect_equal(study, oxidation_study(calo))
+  expect_equal(
+    suppressMessages(analyze_oxidation(study, validate = FALSE)),
+    suppressMessages(analyze_oxidation(oxidation_study(calo), validate = FALSE))
+  )
+  expect_no_error(capture.output(suppressMessages(print(calo))))
 })
 
 test_that("OxidationResults can be created", {
@@ -85,8 +114,4 @@ test_that("OxidationResults can be created", {
   results <- OxidationResults(oxidation_rates = rates_df)
 
   expect_s3_class(results, "oxidizr::OxidationResults")
-  # energy_contributions might be NULL or empty data.frame
-  if (!is.null(results@energy_contributions)) {
-    expect_s3_class(results@energy_contributions, "data.frame")
-  }
 })

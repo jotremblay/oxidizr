@@ -1,3 +1,11 @@
+# oxidizr (development version)
+
+* Optional parts that are omitted from the class constructors are now `NULL`,
+  as documented, and not empty objects. `analyze_oxidation()` no longer stops
+  with "Join columns in `x` must be present in the data" for
+  `OxidationStudy(calorimetry = calo)`, and `print()` works for
+  `CalorimetryData` without a protocol column.
+
 # oxidizr 0.2.0
 
 ## 13C methods of Péronnet and co-authors

@@ -214,6 +214,18 @@ test_that("calc_fexo calculates percentage correctly", {
   expect_true(all(fexo$fexo >= 0 & fexo$fexo <= 100))
 })
 
+test_that("calc_fexo uses a single rexo when there is no protocol column", {
+  iso <- IsotopeData(
+    rexp = data.frame(id = 1, time = c(30, 60), rexp = c(-15, -10)),
+    rexo = data.frame(rexo = 75),
+    rpla = data.frame(id = 1, time = c(30, 60), rpla = c(10, 20))
+  )
+
+  fexo <- calc_fexo(iso, rref = -26)
+
+  expect_equal(fexo$fexo, (c(10, 20) + 26) / (75 + 26) * 100)
+})
+
 test_that("calc_fexo validates IsotopeData", {
   expect_error(
     calc_fexo(data.frame(x = 1), -26),
