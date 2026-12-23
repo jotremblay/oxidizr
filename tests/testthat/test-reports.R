@@ -255,5 +255,7 @@ test_that("render_oxidation_report produces valid output", {
     # Check file is non-empty HTML
     content <- readLines(temp_output, n = 10, warn = FALSE)
     expect_true(any(grepl("<html|<!DOCTYPE", content, ignore.case = TRUE)))
+    # The figures are in the file, not in a folder that is deleted
+    expect_true(any(grepl("src=\"data:image/png", readLines(temp_output, warn = FALSE))))
   }
 })

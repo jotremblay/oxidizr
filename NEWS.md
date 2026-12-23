@@ -12,6 +12,8 @@
   `plot_cho_partition()` no longer stop for a study without a protocol column:
   the energy figure has one bar. The report groups by the protocol column of
   the study, whatever its name.
+* The figures of `render_oxidation_report()` are now inside the HTML file. They
+  were in a temporary folder that was deleted, so the report did not show them.
 
 # oxidizr 0.2.0
 
