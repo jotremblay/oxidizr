@@ -44,6 +44,11 @@ This report presents the results of substrate oxidation analysis performed using
 n_obs <- nrow(results@oxidation_rates)
 has_isotopes <- !is.null(results@partition) && "cho_exo" %in% names(results@partition)
 has_energy <- !is.null(results@energy_contributions)
+
+# Protocol column of the results; NULL when there is none (no grouping)
+study_col <- if (!is.null(results@study)) results@study@calorimetry@protocol_col
+protocol_col <- intersect(c(study_col, "protocol"), names(results@oxidation_rates))
+protocol_col <- if (length(protocol_col) > 0) protocol_col[1]
 ```
 
 **Analysis summary:**
@@ -109,19 +114,13 @@ Where:
 ```{r oxidation-rates}
 # Summary table
 if (params$include_tables) {
-  tbl_oxidation_summary(results, by = "protocol")
+  tbl_oxidation_summary(results, by = protocol_col)
 }
 ```
 
 ### Time Course
 
 ```{r time-course, fig.cap="Substrate oxidation rates over time"}
-# Check if protocol column exists
-protocol_col <- NULL
-if ("protocol" %in% names(results@oxidation_rates)) {
-  protocol_col <- "protocol"
-}
-
 plot_oxidation_timecourse(results, substrate = "all", by = protocol_col)
 ```
 
@@ -141,11 +140,11 @@ The following figure shows the relative contribution of each substrate to total 
 ```
 
 ```{r energy-plot, eval=has_energy, fig.cap="Energy contribution by substrate"}
-plot_energy_contribution(results, by = "protocol", partition = has_isotopes)
+plot_energy_contribution(results, by = protocol_col, partition = has_isotopes)
 ```
 
 ```{r energy-table, eval=has_energy && params$include_tables}
-tbl_energy_contribution(results, by = "protocol")
+tbl_energy_contribution(results, by = protocol_col)
 ```
 
 ```{r isotope-section, eval=has_isotopes}
@@ -158,7 +157,7 @@ Isotope tracer analysis allowed partitioning of carbohydrate oxidation into exog
 ```
 
 ```{r isotope-partition, eval=has_isotopes, fig.cap="CHO source partitioning"}
-plot_cho_partition(results, by = "protocol")
+plot_cho_partition(results, by = protocol_col)
 ```
 
 ## Summary Statistics

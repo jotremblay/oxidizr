@@ -313,7 +313,8 @@ plot_vo2_timecourse <- function(results,
 #' Create a stacked bar chart of energy contributions by substrate.
 #'
 #' @param results An OxidationResults object
-#' @param by Grouping variable (typically "protocol")
+#' @param by Grouping variable (typically "protocol"). With `NULL`, or when the
+#'   results do not have this column, the figure has one bar for all the data.
 #' @param partition Which carbohydrate sources to show: `FALSE` (default) for
 #'   total CHO; `TRUE` or `"exo_endo"` for exogenous and endogenous CHO;
 #'   `"mus_liv"` for exogenous glucose, glucose from the liver and muscle
@@ -351,6 +352,15 @@ plot_energy_contribution <- function(results,
     }
   } else {
     df <- results
+  }
+
+  if (!all(by %in% names(df))) {
+    cli::cli_inform("Column {.val {by}} not found: plotting without grouping.")
+    by <- NULL
+  }
+  if (is.null(by)) {
+    by <- ".all"
+    df[[by]] <- "All"
   }
 
   # CHO sources to show; total CHO when the partition is not available

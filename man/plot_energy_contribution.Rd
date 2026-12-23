@@ -16,7 +16,8 @@ plot_energy_contribution(
 \arguments{
 \item{results}{An OxidationResults object}
 
-\item{by}{Grouping variable (typically "protocol")}
+\item{by}{Grouping variable (typically "protocol"). With \code{NULL}, or when the
+results do not have this column, the figure has one bar for all the data.}
 
 \item{partition}{Which carbohydrate sources to show: \code{FALSE} (default) for
 total CHO; \code{TRUE} or \code{"exo_endo"} for exogenous and endogenous CHO;

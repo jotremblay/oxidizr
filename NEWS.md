@@ -8,6 +8,10 @@
 * `analyze_oxidation()`, `calc_exogenous_cho()` and `calc_fexo()` accept a
   study with one condition and no protocol column, when the `rexo` table of
   `IsotopeData` has one row.
+* `render_oxidation_report()`, `plot_energy_contribution()` and
+  `plot_cho_partition()` no longer stop for a study without a protocol column:
+  the energy figure has one bar. The report groups by the protocol column of
+  the study, whatever its name.
 
 # oxidizr 0.2.0
 
