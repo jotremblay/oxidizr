@@ -57,9 +57,10 @@ rates_long <- function(df, vars, error = "sd", subject = NULL) {
     data.frame(protocol = s$protocol, time = s$time, series = v, value = x[[1]], error = x[[2]])
   }))
   long <- long[is.finite(long$value), ]
-  # Liver and muscle take the place of endogenous at the times when they are known
+  # Liver and muscle take the place of endogenous in a trial where they are known at all times
   point <- paste(long$protocol, long$time)
-  long <- long[!(long$series == "cho_endo" & point %in% point[long$series == "cho_liv"]), ]
+  needed <- long$protocol[long$series == "cho_endo" & !point %in% point[long$series == "cho_liv"]]
+  long <- long[long$series != "cho_endo" | long$protocol %in% needed, ]
   long$series <- factor(long$series, levels = vars)
   long
 }
@@ -103,7 +104,8 @@ plot_rates <- function(long, family = "", background = "white", ncol = NULL, wid
   high <- max(long$value + ifelse(is.na(long$error), 0, long$error))
   ends <- do.call(rbind, lapply(split(long, long$protocol, drop = TRUE), \(d) {
     last <- d[d$time == stats::ave(d$time, as.character(d$series), FUN = max), ]
-    last$y <- stats::ave(last$value, last$time, FUN = \(y) spread(y, 0.065 * (high - low)))
+    last$y <- spread(last$value, 0.065 * (high - low))
+    last$end <- max(d$time)
     last$label <- paste0("    ", series[as.character(last$series), "label"]) # spaces keep it clear of the point
     last
   }))
@@ -111,9 +113,12 @@ plot_rates <- function(long, family = "", background = "white", ncol = NULL, wid
     ggplot2::geom_hline(yintercept = 0, color = muted, linewidth = 0.4) +
     ggplot2::geom_linerange(ggplot2::aes(ymin = .data$value - .data$error, ymax = .data$value + .data$error),
                             linewidth = 0.6, alpha = 0.55, na.rm = TRUE) +
+    # from the last point of a line that ends early to its name
+    ggplot2::geom_segment(data = ends[ends$time < ends$end, ], ggplot2::aes(xend = .data$end, yend = .data$y),
+                          color = muted, linewidth = 0.3, linetype = "dotted") +
     ggplot2::geom_line(linewidth = 0.9) +
     ggplot2::geom_point(ggplot2::aes(fill = .data$series), shape = 21, size = 3.2, stroke = 1, color = background) +
-    ggplot2::geom_text(data = ends, ggplot2::aes(y = .data$y, label = .data$label),
+    ggplot2::geom_text(data = ends, ggplot2::aes(.data$end, .data$y, label = .data$label),
                        color = ink, hjust = 0, size = 3.9, family = family) +
     ggplot2::facet_wrap(~protocol, ncol = ncol,
                         labeller = ggplot2::as_labeller(\(x) wrap_name(x, max(8, floor(panel / 12))))) +

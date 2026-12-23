@@ -153,16 +153,18 @@ test_that("the bars are complete when plasma values are missing", {
   long <- app$rates_long(values, app$rates_vars(values, "sources"))
   expect_setequal(long$series[long$protocol == "Glucose"], c("cho_total", "cho_exo", "cho_liv", "cho_mus"))
   expect_setequal(long$series[long$protocol == "Fructose"], c("cho_total", "cho_exo", "cho_endo"))
-  # endogenous is shown for a subject and at the times without plasma values
+  # endogenous is shown for a subject without plasma values, and at all times when some have none
   one <- \(id) app$rates_long(values, app$rates_vars(values, "sources"), subject = id)
   expect_setequal(one("2")$series[one("2")$protocol == "Glucose"], c("cho_total", "cho_exo", "cho_endo"))
   expect_setequal(one("5")$series[one("5")$protocol == "Glucose"], c("cho_total", "cho_exo", "cho_liv", "cho_mus"))
   late <- app$rates_long(transform(values, cho_liv = ifelse(time > 60, NA, cho_liv), cho_mus = ifelse(time > 60, NA, cho_mus)),
                          app$rates_vars(values, "sources"))
-  expect_equal(late$time[late$series == "cho_endo" & late$protocol == "Glucose"], c(90, 120))
-  # every line has its name, also a line that ends early
-  names_drawn <- ggplot2::layer_data(app$plot_rates(late), 5)
-  expect_equal(sum(names_drawn$PANEL == 2), 5)
+  expect_equal(late$time[late$series == "cho_endo" & late$protocol == "Glucose"], c(30, 60, 90, 120))
+  # every line has its name right of the last time, also liver and muscle, which end at 60 min
+  plot <- app$plot_rates(late)
+  names_drawn <- subset(ggplot2::layer_data(plot, length(plot$layers)), PANEL == 2)
+  expect_setequal(trimws(names_drawn$label), c("Total CHO", "Exogenous", "Endogenous", "Liver", "Muscle"))
+  expect_equal(unique(names_drawn$x), 120)
   # a mean over some of the times is marked
   fewer_times <- transform(values, cho_liv = ifelse(time == 30, NA, cho_liv))
   marked <- \(x) lengths(regmatches(as.character(app$summary_ui(x, c(cho_liv = "Liver"))), gregexpr(" \\*", as.character(app$summary_ui(x, c(cho_liv = "Liver"))))))
