@@ -25,6 +25,11 @@ NULL
 #' - Protein: 4.70 kcal/g (protein oxidized in the body, 19.68 kJ/g)
 #'
 #' These values can be customized for specific substrates.
+#'
+#' `e_total` is the sum of carbohydrate, fat and protein energy. It is `NA`
+#' when carbohydrate or fat oxidation is missing (for example a missing VO2 or
+#' VCO2), and so are the percentages of [calc_energy_percent()]. When only
+#' protein oxidation is missing, `e_total` is the sum of carbohydrate and fat.
 calc_energy_yield <- function(oxidation,
                               cho_factor = energy_factors$cho,
                               fat_factor = energy_factors$fat,
@@ -61,10 +66,14 @@ calc_energy_yield <- function(oxidation,
   energy_cols <- c("e_cho_total", "e_fat", "e_protein")
   available_energy <- intersect(energy_cols, names(result))
 
+  # Only missing protein counts as 0: without CHO or fat the total is unknown
   if (length(available_energy) > 0) {
     result <- result |>
       dplyr::mutate(
-        e_total = rowSums(dplyr::across(dplyr::all_of(available_energy)), na.rm = TRUE)
+        e_total = rowSums(dplyr::across(
+          dplyr::all_of(available_energy),
+          ~ if (dplyr::cur_column() == "e_protein") dplyr::coalesce(.x, 0) else .x
+        ))
       )
   }
 

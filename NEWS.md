@@ -1,3 +1,14 @@
+# oxidizr (development version)
+
+* `calc_energy_yield()` gives `NA` for `e_total` when carbohydrate or fat
+  oxidation is missing, and the `pct_` columns of `calc_energy_percent()` are
+  then `NA` too. Before, `e_total` was 0 or the protein energy alone, with no
+  warning. Results change for data with missing VO2 or VCO2 values:
+  `analyze_oxidation()`, the means of `summarize_oxidation()` and
+  `summarize_energy()`, and the cumulative `e_total` of
+  `calc_cumulative_energy()`, which is `NA` from the missing row on. A missing
+  protein value alone still counts as 0 in `e_total`.
+
 # oxidizr 0.2.0
 
 ## 13C methods of Péronnet and co-authors
