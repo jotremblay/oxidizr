@@ -127,7 +127,10 @@ plot_energy <- function(df, family = "", background = "white", width = 864) {
   }))
   long <- long[is.finite(long$value) & long$value != 0, ]
   long$series <- factor(long$series, levels = rev(vars))
-  long$text <- ifelse(long$value * bar / 100 >= 30, paste0(round(long$value), "%"), "")
+  # A negative share (net rates) is drawn left of 0, so the other shares go past 100
+  low <- min(0, tapply(pmin(long$value, 0), long$protocol, sum), na.rm = TRUE)
+  high <- max(100, tapply(pmax(long$value, 0), long$protocol, sum), na.rm = TRUE)
+  long$text <- ifelse(abs(long$value) * bar / (high - low) >= 30, paste0(round(long$value), "%"), "")
   long$text_color <- ifelse(long$series %in% c("fat_total", "cho_total", "cho_endo", "cho_mus"), ink, "#ffffff")
   s$total <- sprintf("%.1f kcal/min", s$e_total_mean)
 
@@ -135,8 +138,9 @@ plot_energy <- function(df, family = "", background = "white", width = 864) {
     ggplot2::geom_col(ggplot2::aes(fill = .data$series), width = 0.5, color = background, linewidth = 1) +
     ggplot2::geom_text(ggplot2::aes(label = .data$text, color = .data$text_color, group = .data$series),
                        position = ggplot2::position_stack(vjust = 0.5), size = 4, family = family) +
-    ggplot2::geom_text(data = s, ggplot2::aes(x = 102, label = .data$total), color = ink, hjust = 0,
+    ggplot2::geom_text(data = s, ggplot2::aes(x = high + 2, label = .data$total), color = ink, hjust = 0,
                        size = 4, family = family) +
+    (if (low < 0) ggplot2::geom_vline(xintercept = 0, color = ink, linewidth = 0.6)) +
     ggplot2::scale_fill_manual(values = stats::setNames(series$color, rownames(series))) +
     ggplot2::scale_color_identity() +
     ggplot2::scale_x_continuous(breaks = seq(0, 100, 25), expand = ggplot2::expansion(mult = c(0, 110 / bar))) +

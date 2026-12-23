@@ -85,6 +85,18 @@ test_that("energy shares add up to 100% in each trial", {
   expect_equal(as.numeric(tapply(shares$xmax - shares$xmin, shares$y, sum)), c(100, 100))
 })
 
+test_that("a negative share is drawn left of 0 and the totals stay right of the bars", {
+  d <- app$read_table(study_path, "s.csv")$data
+  glucose <- d$protocol == "Glucose"
+  d$vco2[glucose] <- 1.04 * d$vo2[glucose] # RER above 1: negative fat
+  p <- app$plot_energy(app$values_table(run_example(example_settings(d), d)$results, "Water"))
+  bars <- ggplot2::layer_data(p, 1)
+  expect_equal(bars$xmax[bars$xmin < 0], 0)
+  expect_equal(as.numeric(tapply(bars$xmax, bars$y, max) + tapply(bars$xmin, bars$y, min)), c(100, 100))
+  expect_true("-13%" %in% ggplot2::layer_data(p, 2)$label)
+  expect_gt(min(ggplot2::layer_data(p, 3)$x), max(bars$xmax))
+})
+
 test_that("the app goes from the example study to results", {
   shiny::testServer(shiny::shinyAppDir(app_dir), {
     session$setInputs(example = 1)
