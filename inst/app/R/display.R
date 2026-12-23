@@ -13,7 +13,7 @@ series <- data.frame(
 ink <- "#090909"
 muted <- "#4a4a47"
 paper <- "#fcfaf5"
-no_rates <- "No rates to show. The values are missing or outside the time used."
+no_values <- "No values to show here. They are missing or outside the time used."
 
 # The results as one table, with the control trial first
 values_table <- function(results, control = NULL) {
@@ -100,7 +100,7 @@ wrap_name <- function(x, width) {
 plot_rates <- function(long, family = "", background = "white", ncol = NULL, width = 864) {
   if (!nrow(long)) { # for example a subject without VO2
     return(ggplot2::ggplot() +
-      ggplot2::annotate("text", 0, 0, label = wrap_name(no_rates, 36), color = ink, size = 3.9, family = family) +
+      ggplot2::annotate("text", 0, 0, label = wrap_name(no_values, 36), color = ink, size = 3.9, family = family) +
       ggplot2::theme_void(base_family = family) +
       ggplot2::theme(plot.background = ggplot2::element_rect(fill = background, color = NA)))
   }
@@ -268,7 +268,7 @@ html_table <- function(header, rows, class = NULL) {
 # `vars`: names are the columns of df, values are the row labels
 summary_ui <- function(df, vars, error = "sd", digits = 2) {
   vars <- vars[vapply(names(vars), \(v) any(is.finite(df[[v]])), logical(1))]
-  if (!length(vars)) return(htmltools::p(class = "hint", no_rates))
+  if (!length(vars)) return(htmltools::p(class = "hint", no_values))
   s <- summarize_oxidation(df, vars = names(vars), by = "protocol")
   cell <- function(v) {
     m <- s[[paste0(v, "_mean")]]

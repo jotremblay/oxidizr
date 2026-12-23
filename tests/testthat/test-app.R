@@ -287,7 +287,7 @@ test_that("settings are kept, and protein problems are explained", {
   })
 })
 
-test_that("a subject without rates gives a message, not an error", {
+test_that("a view without values gives a message, not an error", {
   path <- tempfile(fileext = ".csv")
   on.exit(unlink(path))
   d <- utils::read.csv(study_path)
@@ -305,10 +305,13 @@ test_that("a subject without rates gives a message, not an error", {
     for (one in c("3", "4", "5")) {
       session$setInputs(subject = one)
       expect_equal(nrow(long()), 0)
-      expect_match(output$rates_plot$alt, "No rates to show")
-      expect_match(output$rates_table$html, if (one == "3") "Exogenous" else "No rates to show")
+      expect_match(output$rates_plot$alt, "No values to show here")
+      expect_match(output$rates_table$html, if (one == "3") "Exogenous" else "No values to show here")
       expect_gt(file.size(output$export_pdf), 1000)
     }
+    # without VO2, the other view still shows the exogenous and liver rates
+    session$setInputs(subject = "3", rates_show = "sources")
+    expect_match(output$rates_plot$alt, "for Exogenous, Liver by protocol")
   })
 })
 
